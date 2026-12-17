@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prénom Nom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Bungee&family=Oswald:wght@700&family=Playfair+Display:ital,wght@1,900&family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,900&family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,700&family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Portfolio « Persona »
+   /portfolio        → la page, avec le bouton « Modifier » (barre en bas)
+   /portfolio?view   → version publique, sans outils d'édition
+   Contenu : portfolio.json · fichiers envoyés : portfolio-files/ (à la racine)
+   ===================================================================== */
+:root {
+  --c-main: #e60012; --c-accent: #ffd400; --c-dark: #0b0b0d; --c-light: #ffffff; --c-paper: #f3efe6; --c-on-main: #ffffff;
+  --pad: clamp(20px, 6vw, 110px);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+body { margin: 0; background: var(--c-dark); color: var(--c-light); font: 400 16px/1.55 'Rubik', sans-serif; overflow-x: hidden; }
+body.locked { overflow: hidden; }
+a { color: inherit; }
+button { font: inherit; }
+@keyframes spin { to { rotate: 360deg; } }
+
+/* ---------- Barre du haut ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 24px;
+  padding: 12px var(--pad); background: var(--c-dark); border-bottom: 5px solid var(--c-main);
+}
+.brand { display: flex; align-items: center; gap: 12px; font: 26px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .04em; text-decoration: none; white-space: nowrap; }
+.brand::before { content: ''; width: 14px; height: 14px; background: var(--c-main); rotate: 45deg; flex: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; justify-content: flex-end; }
+.nav a {
+  font: 19px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .06em; text-decoration: none;
+  padding: 9px 16px 7px; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); transition: background .15s, color .15s;
+}
+.nav a:hover { background: var(--c-main); color: var(--c-on-main); }
+
+/* ---------- En-tête ---------- */
+.hero {
+  position: relative; overflow: hidden; min-height: min(86vh, 880px); display: grid; align-items: center;
+  background: var(--c-main); color: var(--c-on-main);
+  clip-path: polygon(0 0, 100% 0, 100% 91%, 0 100%);
+}
+.rays {
+  position: absolute; width: 2800px; height: 2800px; right: -1400px; top: -1400px;
+  background: repeating-conic-gradient(from 0deg, var(--c-dark) 0 6deg, transparent 6deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 5%, transparent 50%); mask: radial-gradient(circle, #000 5%, transparent 50%);
+  opacity: .2; animation: spin 140s linear infinite;
+}
+.halftone {
+  position: absolute; inset: 0; background-image: radial-gradient(circle, var(--c-dark) 30%, transparent 33%); background-size: 18px 18px;
+  -webkit-mask: linear-gradient(110deg, transparent 52%, #000 100%); mask: linear-gradient(110deg, transparent 52%, #000 100%); opacity: .32;
+}
+.slash { position: absolute; top: 0; bottom: 0; left: -10%; width: 68%; background: var(--c-dark); clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); }
+.slash::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-62deg, transparent 0 34px, rgb(255 255 255 / .045) 34px 68px); }
+.slash-edge { position: absolute; top: 0; bottom: 0; left: -10%; width: 68%; background: var(--c-light); clip-path: polygon(100% 0, 102% 0, 80% 100%, 78% 100%); }
+.star { position: absolute; right: -90px; bottom: -150px; width: 560px; height: 560px; animation: spin 100s linear infinite reverse; }
+.star polygon { fill: none; stroke: var(--c-light); stroke-width: 2.2; }
+.hero-in {
+  position: relative; z-index: 2; width: 100%; max-width: 1500px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 50px; align-items: center;
+  padding: 70px var(--pad) 140px;
+}
+.kicker {
+  display: inline-flex; align-items: center; gap: 12px; background: var(--c-light); color: var(--c-dark);
+  font: 19px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .14em;
+  padding: 8px 24px 8px 12px; clip-path: polygon(0 10%, 100% 0, 96% 100%, 2% 88%); rotate: -4deg; transform-origin: left;
+}
+.kicker::before { content: ''; width: 12px; height: 12px; background: var(--c-main); rotate: 45deg; }
+.hero-name {
+  margin: 18px 0 0; font-size: clamp(46px, 7vw, 112px); font-weight: normal; line-height: 1.05;
+  rotate: -3deg; transform-origin: left; filter: drop-shadow(8px 8px 0 var(--c-main));
+}
+.role-wrap { margin-top: 26px; width: max-content; max-width: 100%; rotate: 1.5deg; filter: drop-shadow(7px 7px 0 var(--c-accent)); }
+.role {
+  background: var(--c-light); color: var(--c-dark); font: italic 900 clamp(18px, 2vw, 28px)/1.15 'Rubik', sans-serif; text-transform: uppercase;
+  padding: 12px 40px 14px 22px; clip-path: polygon(1% 0, 100% 8%, 97% 100%, 0 90%);
+}
+.intro {
+  max-width: 640px; margin: 34px 0 0; background: var(--c-light); color: var(--c-dark); font-size: 17px; line-height: 1.6;
+  padding: 16px 24px; border-left: 8px solid var(--c-main); clip-path: polygon(0 0, 100% 4%, 99% 100%, 0 96%);
+}
+.intro p { margin: 0 0 .6em; } .intro p:last-child { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.chip {
+  font: 18px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .06em; text-decoration: none;
+  padding: 11px 20px 9px; background: var(--c-dark); color: var(--c-light);
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); transition: background .15s, color .15s, translate .15s;
+}
+.chip:nth-child(even) { background: var(--c-light); color: var(--c-dark); }
+.chip:hover { background: var(--c-accent); color: var(--c-dark); translate: 0 -3px; }
+.avatar { position: relative; width: clamp(220px, 24vw, 350px); aspect-ratio: 5 / 6; rotate: 5deg; filter: drop-shadow(12px 12px 0 var(--c-dark)); }
+.avatar-frame { width: 100%; height: 100%; background: var(--c-light); padding: 9px; clip-path: polygon(4% 2%, 100% 0, 96% 100%, 0 97%); }
+.avatar-in {
+  width: 100%; height: 100%; display: grid; place-items: center; background: var(--c-dark) center / cover no-repeat; color: var(--c-light);
+  font: clamp(80px, 9vw, 140px)/1 'Anton', sans-serif; clip-path: polygon(4% 2%, 100% 0, 96% 100%, 0 97%);
+}
+.avatar-tag {
+  position: absolute; left: -18px; bottom: -12px; background: var(--c-accent); color: var(--c-dark);
+  font: 20px/1 'Bebas Neue', sans-serif; letter-spacing: .14em; padding: 8px 16px 5px; rotate: -8deg;
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+}
+@media (max-width: 860px) {
+  .hero-in { grid-template-columns: 1fr; padding-top: 50px; }
+  .avatar { order: -1; justify-self: center; width: 210px; }
+}
+
+/* ---------- Sections ---------- */
+.sec-wrap { position: relative; }
+.sec { position: relative; max-width: 1500px; margin: 0 auto; padding: 100px var(--pad); }
+.sec-head { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 44px; flex-wrap: wrap; }
+.sec-num { font: clamp(70px, 9vw, 140px)/.8 'Anton', sans-serif; color: transparent; -webkit-text-stroke: 2px var(--c-main); }
+.sec-title {
+  display: inline-flex; align-items: center; gap: 14px; margin: 0;
+  font: clamp(34px, 4vw, 58px)/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .04em; font-weight: normal;
+  background: var(--c-light); color: var(--c-dark); padding: 8px 36px 8px 18px;
+  clip-path: polygon(0 8%, 100% 0, 96% 100%, 1% 90%); rotate: -2deg; transform-origin: left;
+}
+.sec-title::before { content: ''; width: 16px; height: 16px; background: var(--c-main); rotate: 45deg; flex: none; }
+.off-tag { font: 16px/1 'Bebas Neue', sans-serif; letter-spacing: .12em; background: #333; color: #ccc; padding: 6px 10px 4px; }
+.sec-wrap.is-off { opacity: .45; }
+
+/* Projets */
+.sw-projects::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, var(--c-main) 28%, transparent 31%); background-size: 16px 16px; opacity: .14;
+  -webkit-mask: linear-gradient(160deg, #000, transparent 40%); mask: linear-gradient(160deg, #000, transparent 40%);
+}
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 38px; }
+.filter {
+  border: 0; cursor: pointer; font: 18px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .06em;
+  padding: 10px 20px 8px; background: #1d1d22; color: var(--c-light); clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  transition: background .15s, color .15s;
+}
+.filter:hover { background: #2c2c33; }
+.filter.on { background: var(--c-main); color: var(--c-on-main); }
+.grid { display: grid; gap: 50px 38px; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+.pwrap {
+  position: relative; filter: drop-shadow(9px 9px 0 var(--c-main)); rotate: -.6deg;
+  transition: filter .2s, translate .2s, rotate .2s;
+}
+.pwrap:nth-child(even) { rotate: .6deg; }
+.pwrap:hover { translate: 0 -8px; rotate: -1.4deg; filter: drop-shadow(12px 12px 0 var(--c-accent)); }
+.pwrap.featured { grid-column: span 2; }
+.pwrap.is-hidden { opacity: .45; }
+.anim .pwrap { animation: card-in .55s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes card-in { from { opacity: 0; translate: 0 50px; } }
+@media (max-width: 1100px) { .grid { --cols: 2 !important; } }
+@media (max-width: 700px) { .grid { --cols: 1 !important; } .pwrap.featured { grid-column: auto; } }
+.pcard { display: block; text-decoration: none; background: var(--c-light); color: var(--c-dark); clip-path: polygon(0 1.2%, 100% 0, 98.8% 100%, .8% 98.6%); }
+.pcover { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--c-dark) center / cover no-repeat; clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%); }
+.featured .pcover { aspect-ratio: 16 / 8; }
+.pcover-ph {
+  position: absolute; inset: 0; display: grid; place-items: center; font: 150px/1 'Anton', sans-serif; color: var(--c-main);
+  background: radial-gradient(circle, #24242a 30%, transparent 33%) 0 0 / 14px 14px, var(--c-dark);
+}
+.pcat {
+  position: absolute; left: 14px; top: 14px; font: 16px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .06em;
+  background: var(--c-main); color: var(--c-on-main); padding: 7px 14px 5px; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+}
+.pyear {
+  position: absolute; right: 14px; top: 14px; font: 18px/1 'Bebas Neue', sans-serif; letter-spacing: .1em;
+  background: var(--c-dark); color: var(--c-accent); padding: 6px 12px 4px; rotate: 3deg; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+}
+.pbadges { position: absolute; right: 14px; bottom: 22px; display: flex; gap: 6px; }
+.pbadges span { background: rgb(11 11 13 / .82); color: #fff; font: 15px/1 'Bebas Neue', sans-serif; letter-spacing: .08em; padding: 6px 9px 4px; }
+.pbody { padding: 16px 24px 26px; }
+.ptitle { margin: 0; font: 30px/1.05 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .01em; font-weight: normal; }
+.featured .ptitle { font-size: 40px; }
+.psum { margin: 10px 0 0; font-size: 14.5px; line-height: 1.5; color: #333; }
+.ptags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.ptag { font: 700 11px/1 'Rubik', sans-serif; text-transform: uppercase; padding: 6px 10px; background: var(--c-dark); color: var(--c-light); clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
+.empty { color: #888; font-style: italic; }
+
+/* À propos */
+.sw-about::before { content: ''; position: absolute; inset: 40px 0; background: var(--c-main); clip-path: polygon(0 6%, 100% 0, 100% 94%, 0 100%); }
+.sw-about .sec-num { -webkit-text-stroke-color: var(--c-light); }
+.about { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 46px; align-items: start; }
+@media (max-width: 900px) { .about { grid-template-columns: 1fr; } }
+.about-text {
+  background: var(--c-paper); color: var(--c-dark); padding: 30px 36px; font-size: 17px; line-height: 1.7;
+  border-left: 10px solid var(--c-dark); clip-path: polygon(0 0, 100% 2%, 99% 100%, 0 98%);
+}
+.about-text p { margin: 0 0 1em; } .about-text p:last-child { margin: 0; }
+.about-side { background: var(--c-dark); padding: 28px 30px; clip-path: polygon(2% 0, 100% 3%, 98% 100%, 0 97%); }
+.stats { display: grid; gap: 13px; }
+.stat { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 10px; }
+.stat-name { font: 21px/1 'Bebas Neue', sans-serif; letter-spacing: .08em; }
+.stat-rank { font: 14px/1 'Anton', sans-serif; color: var(--c-accent); }
+.bar { grid-column: 1 / -1; display: flex; gap: 4px; }
+.bar i { flex: 1; height: 11px; background: #2a2a2e; skew: -20deg; }
+.bar i.on { background: var(--c-main); } .bar i.max { background: var(--c-accent); }
+.tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 24px; }
+.tag { font: 700 12px/1 'Rubik', sans-serif; text-transform: uppercase; padding: 7px 11px; background: var(--c-light); color: var(--c-dark); clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
+.tag:nth-child(3n+2) { background: var(--c-main); color: var(--c-on-main); }
+
+/* Texte libre */
+.free { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 46px; align-items: center; }
+.free.noimg { grid-template-columns: minmax(0, 900px); }
+@media (max-width: 900px) { .free { grid-template-columns: 1fr; } }
+.free-img { filter: drop-shadow(10px 10px 0 var(--c-main)); rotate: 2deg; }
+.free-img img { width: 100%; display: block; clip-path: polygon(3% 0, 100% 2%, 97% 100%, 0 98%); }
+.free .about-text { border-left-color: var(--c-main); }
+
+/* Contact */
+.sw-contact { overflow: hidden; }
+.sw-contact .rays { right: auto; left: 50%; top: 40%; translate: -50% -50%; width: 2400px; height: 2400px; margin: 0; opacity: .14; background: repeating-conic-gradient(from 0deg, var(--c-main) 0 6deg, transparent 6deg 15deg); }
+.contact { position: relative; display: grid; justify-items: center; text-align: center; gap: 28px; }
+.contact .sec-head { justify-content: center; }
+.contact-text { max-width: 720px; font-size: 19px; margin: 0; }
+.mail-btn {
+  font: clamp(22px, 3vw, 42px)/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .04em; text-decoration: none;
+  padding: 20px 44px 16px; background: var(--c-main); color: var(--c-on-main); clip-path: polygon(4% 0, 100% 6%, 96% 100%, 0 92%);
+  filter: drop-shadow(8px 8px 0 var(--c-light)); transition: background .15s, color .15s, scale .15s; word-break: break-all;
+}
+.mail-btn:hover { background: var(--c-accent); color: var(--c-dark); scale: 1.04; }
+.contact .chips { justify-content: center; margin: 0; }
+.contact .chip:nth-child(odd) { background: var(--c-light); color: var(--c-dark); }
+.contact .chip:nth-child(even) { background: #1d1d22; color: var(--c-light); }
+
+/* Bas de page */
+.band {
+  position: relative; margin: 40px -40px 0; height: 76px; overflow: hidden; display: flex; align-items: center; white-space: nowrap;
+  background: var(--c-main); color: var(--c-on-main); rotate: -1.2deg; box-shadow: 0 -7px 0 var(--c-light);
+  font: 36px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .06em;
+}
+.band .track { display: flex; animation: marquee 40s linear infinite; }
+.band .track span { padding-right: 50px; }
+.band .track span::after { content: '✦'; margin-left: 50px; color: var(--c-accent); }
+@keyframes marquee { to { translate: -50% 0; } }
+.foot { padding: 34px var(--pad) 120px; text-align: center; color: #777; font-size: 14px; }
+
+/* ---------- Vue projet ---------- */
+.pview { position: fixed; inset: 0; z-index: 200; background: var(--c-dark); overflow-y: auto; overscroll-behavior: contain; }
+.pview.enter { animation: pv-in .4s .28s both; }
+@keyframes pv-in { from { opacity: 0; } }
+.wipe { position: fixed; inset: 0; z-index: 260; pointer-events: none; }
+.wipe i { position: absolute; top: -20%; height: 140%; width: 60%; left: -80%; skew: -20deg; animation: wipe .85s cubic-bezier(.75, 0, .25, 1) both; }
+.wipe i:nth-child(1) { background: var(--c-main); }
+.wipe i:nth-child(2) { background: var(--c-light); width: 12%; animation-delay: .07s; }
+.wipe i:nth-child(3) { background: var(--c-dark); animation-delay: .12s; }
+@keyframes wipe { from { left: -80%; } to { left: 140%; } }
+.pv-close {
+  position: fixed; top: 18px; right: 22px; z-index: 230; width: 64px; height: 64px; border: 0; cursor: pointer;
+  background: var(--c-main); color: var(--c-on-main); font: 44px/1 'Anton', sans-serif;
+  clip-path: polygon(10% 0, 100% 6%, 90% 100%, 0 94%); transition: background .15s, rotate .15s;
+}
+.pv-close:hover { background: var(--c-accent); color: var(--c-dark); rotate: 8deg; }
+.pv-head { position: relative; min-height: 64vh; display: grid; align-items: end; background: var(--c-dark) center / cover no-repeat; clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); }
+.pv-head::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle, rgb(0 0 0 / .4) 30%, transparent 33%) 0 0 / 7px 7px, linear-gradient(180deg, rgb(11 11 13 / .15), rgb(11 11 13 / .94));
+}
+.pv-head-in { position: relative; width: 100%; max-width: 1500px; margin: 0 auto; padding: 120px var(--pad) 120px; }
+.pv-title { margin: 16px 0 0; font-size: clamp(42px, 7vw, 108px); font-weight: normal; line-height: 1.05; rotate: -2deg; transform-origin: left; filter: drop-shadow(7px 7px 0 var(--c-main)); }
+.pv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
+.pv-meta .pcat, .pv-meta .pyear { position: static; }
+.pv-main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 50px; max-width: 1500px; margin: 0 auto; padding: 30px var(--pad) 60px; }
+.pv-main.solo { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 950px) { .pv-main { grid-template-columns: 1fr; } }
+.pv-text { background: var(--c-paper); color: var(--c-dark); padding: 34px 42px; font-size: 17px; line-height: 1.75; clip-path: polygon(0 0, 100% .8%, 99.6% 100%, 0 99.2%); }
+.pv-text p { margin: 0 0 1em; } .pv-text p:last-child { margin: 0; }
+.pv-lead { font: italic 900 22px/1.4 'Rubik', sans-serif; color: var(--c-main); }
+.pv-side { display: grid; gap: 32px; align-content: start; }
+.side-block h4 {
+  display: inline-flex; margin: 0 0 14px; font: 24px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .06em; font-weight: normal;
+  background: var(--c-main); color: var(--c-on-main); padding: 7px 22px 5px 12px; clip-path: polygon(0 8%, 100% 0, 95% 100%, 1% 92%); rotate: -2deg;
+}
+.lbtn {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 9px; padding: 14px 16px; text-decoration: none;
+  background: var(--c-light); color: var(--c-dark); font: 19px/1.1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .04em;
+  clip-path: polygon(2% 0, 100% 0, 98% 100%, 0 100%); transition: background .15s, translate .15s;
+}
+.lbtn:hover { background: var(--c-accent); translate: 6px 0; }
+.lbtn .arrow { margin-left: auto; color: var(--c-main); }
+.fbtn { background: #18181c; color: var(--c-light); font-size: 17px; }
+.fbtn:hover { color: var(--c-dark); }
+.fbtn small { display: block; margin-top: 3px; font: 500 12px/1.2 'Rubik', sans-serif; text-transform: none; letter-spacing: 0; opacity: .6; }
+.fico {
+  flex: none; display: grid; place-items: center; width: 46px; height: 46px; background: var(--c-main); color: var(--c-on-main);
+  font: 15px/1 'Bebas Neue', sans-serif; letter-spacing: .06em; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+}
+.pv-gallery { max-width: 1500px; margin: 0 auto; padding: 10px var(--pad) 60px; columns: 2 440px; column-gap: 30px; }
+.pv-gallery.one { columns: 1; max-width: 1200px; }
+.media { break-inside: avoid; margin: 0 0 30px; padding: 8px; background: var(--c-light); filter: drop-shadow(8px 8px 0 var(--c-main)); }
+.media:nth-child(even) { filter: drop-shadow(8px 8px 0 var(--c-accent)); }
+.media img, .media video { display: block; width: 100%; background: #000; }
+.media img { cursor: zoom-in; }
+.embed { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.media figcaption { padding: 9px 6px 3px; color: var(--c-dark); font: 500 14px/1.4 'Rubik', sans-serif; }
+.pv-nav { display: flex; justify-content: space-between; gap: 30px; max-width: 1500px; margin: 0 auto; padding: 10px var(--pad) 110px; }
+.pv-nav a { display: grid; gap: 6px; max-width: 46%; text-decoration: none; }
+.pv-nav a.next { margin-left: auto; text-align: right; }
+.pv-nav small { font: 17px/1 'Bebas Neue', sans-serif; letter-spacing: .14em; color: var(--c-main); }
+.pv-nav b { font: clamp(24px, 3vw, 38px)/1.05 'Anton', sans-serif; text-transform: uppercase; font-weight: normal; transition: color .15s; }
+.pv-nav a:hover b { color: var(--c-accent); }
+.lightbox { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; gap: 12px; padding: 30px; background: rgb(5 5 7 / .95); cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: calc(100vh - 100px); object-fit: contain; }
+.lightbox p { margin: 0; color: #ddd; }
+
+/* ---------- Lettres découpées (comme l'overlay) ---------- */
+.ransom { display: inline; line-height: 1.15; }
+.rw { display: inline-block; white-space: nowrap; }
+.rsp { display: inline-block; width: .32em; }
+.rl { display: inline-block; padding: .02em .1em .04em; margin: 0 -.015em; line-height: 1; text-transform: uppercase; rotate: var(--r, 0deg); scale: var(--s, 1); translate: 0 var(--y, 0); }
+.rl.lc { text-transform: lowercase; } .rl.big { font-size: 1.28em; }
+.fa { font-family: 'Anton', sans-serif; } .fb { font-family: 'Archivo Black', sans-serif; font-size: .9em; }
+.fc { font-family: 'Bebas Neue', sans-serif; font-size: 1.14em; } .fd { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; }
+.fe { font-family: 'Bungee', sans-serif; font-size: .82em; } .ff { font-family: 'Oswald', sans-serif; font-weight: 700; }
+.sk-l { background: var(--c-light); color: var(--c-dark); } .sk-d { background: var(--c-dark); color: var(--c-light); }
+.sk-m { background: var(--c-main); color: var(--c-on-main); }
+.sk-o { color: var(--c-light); -webkit-text-stroke: .07em var(--c-dark); paint-order: stroke fill; text-shadow: .07em .07em 0 var(--c-main); }
+.cut1 { clip-path: polygon(0 5%, 100% 0, 97% 100%, 3% 94%); } .cut2 { clip-path: polygon(5% 0, 98% 7%, 100% 93%, 0 100%); }
+.cut3 { clip-path: polygon(0 0, 93% 4%, 100% 100%, 7% 91%); } .cut4 { clip-path: polygon(2% 9%, 100% 0, 94% 96%, 0 100%); }
+.sk-o.cut1, .sk-o.cut2, .sk-o.cut3, .sk-o.cut4 { clip-path: none; }
+.ransom.pop .rl { animation: rl-pop .55s cubic-bezier(.2, 1.7, .4, 1) both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes rl-pop { 0% { scale: 0; rotate: calc(var(--r) * -6); opacity: 0; } 60% { opacity: 1; } 100% { scale: var(--s); rotate: var(--r); opacity: 1; } }
+
+/* =====================================================================
+   Styles : Persona (ci-dessus, par défaut), Spider-Verse, Balatro
+   (choix « Style » dans Mise en page ; même contenu, autre apparence)
+   ===================================================================== */
+.theme-deco { display: none; }
+
+/* ---------- Spider-Verse : planches de BD, trame, impression décalée ---------- */
+html[data-theme="spider"] { --sv-cap: #ffe14d; }
+html[data-theme="spider"] body { font-family: 'Comic Neue', 'Rubik', sans-serif; background: radial-gradient(circle, rgb(255 255 255 / .045) 26%, transparent 29%) 0 0 / 9px 9px, var(--c-dark); }
+html[data-theme="spider"] .topbar { border-bottom: 5px solid var(--c-dark); box-shadow: 0 5px 0 var(--c-main), 0 10px 0 var(--c-accent); }
+html[data-theme="spider"] .brand { font: 30px/1 'Bangers', sans-serif; letter-spacing: .05em; text-shadow: -2px 0 0 var(--c-accent), 2px 2px 0 var(--c-main); }
+html[data-theme="spider"] .brand::before { rotate: 0deg; background: var(--sv-cap); outline: 2px solid var(--c-light); }
+html[data-theme="spider"] .nav a { font: 22px/1 'Bangers', sans-serif; letter-spacing: .05em; clip-path: none; border: 3px solid transparent; }
+html[data-theme="spider"] .nav a:hover { background: var(--sv-cap); color: var(--c-dark); border-color: var(--c-dark); box-shadow: 3px 3px 0 var(--c-main); }
+html[data-theme="spider"] .hero { background: radial-gradient(circle, rgb(0 0 0 / .2) 28%, transparent 31%) 0 0 / 13px 13px, var(--c-main); clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%); }
+html[data-theme="spider"] .rays { background: repeating-conic-gradient(from 0deg, var(--c-dark) 0 1.2deg, transparent 1.2deg 6deg); opacity: .28; }
+html[data-theme="spider"] .halftone { background-image: radial-gradient(circle, var(--c-accent) 34%, transparent 37%); background-size: 22px 22px; opacity: .7; }
+html[data-theme="spider"] .slash::after { background: repeating-linear-gradient(-45deg, rgb(255 255 255 / .08) 0 3px, transparent 3px 12px); }
+html[data-theme="spider"] .slash-edge { background: var(--sv-cap); }
+html[data-theme="spider"] .star polygon { fill: var(--sv-cap); stroke: var(--c-dark); stroke-width: 3; stroke-linejoin: round; }
+html[data-theme="spider"] .theme-deco.sv-boom { display: grid; place-items: center; position: absolute; right: 4%; top: 8%; width: 230px; height: 230px; rotate: 12deg; z-index: 1; animation: sv-pulse 1.1s steps(3) infinite alternate; }
+html[data-theme="spider"] .sv-boom svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+html[data-theme="spider"] .sv-boom polygon { fill: var(--c-light); stroke: var(--c-dark); stroke-width: 5; stroke-linejoin: round; }
+html[data-theme="spider"] .sv-boom span { position: relative; font: 64px/1 'Bangers', sans-serif; color: var(--c-main); -webkit-text-stroke: 4px var(--c-dark); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--c-dark); }
+@keyframes sv-pulse { to { scale: 1.07; } }
+html[data-theme="spider"] .kicker {
+  clip-path: none; rotate: -2deg; background: var(--sv-cap); color: var(--c-dark); border: 3px solid var(--c-dark); box-shadow: 5px 5px 0 var(--c-dark);
+  font: italic 700 18px/1 'Comic Neue', sans-serif; letter-spacing: .1em; padding: 8px 18px;
+}
+html[data-theme="spider"] .kicker::before { display: none; }
+html[data-theme="spider"] .hero-name { font-size: clamp(56px, 8.5vw, 136px); filter: none; }
+html[data-theme="spider"] .role-wrap { filter: none; }
+html[data-theme="spider"] .role { clip-path: none; border: 4px solid var(--c-dark); box-shadow: 7px 7px 0 var(--c-accent); font: italic 700 clamp(18px, 2vw, 28px)/1.15 'Comic Neue', sans-serif; padding: 10px 24px; }
+html[data-theme="spider"] .intro { clip-path: none; border: 4px solid var(--c-dark); border-radius: 26px; box-shadow: 7px 7px 0 var(--c-dark); font-size: 18px; position: relative; }
+html[data-theme="spider"] .chip { clip-path: none; font: 22px/1 'Bangers', sans-serif; letter-spacing: .05em; border: 3px solid var(--c-light); box-shadow: 4px 4px 0 var(--c-main); }
+html[data-theme="spider"] .chip:nth-child(even) { border-color: var(--c-dark); box-shadow: 4px 4px 0 var(--c-accent); }
+html[data-theme="spider"] .chip:hover { background: var(--sv-cap); translate: -2px -4px; box-shadow: 7px 7px 0 var(--c-dark); }
+html[data-theme="spider"] .avatar { filter: none; rotate: 4deg; }
+html[data-theme="spider"] .avatar-frame { clip-path: none; border: 5px solid var(--c-dark); box-shadow: 12px 12px 0 var(--c-dark), -7px -6px 0 var(--c-accent); }
+html[data-theme="spider"] .avatar-in { clip-path: none; font-family: 'Bangers', sans-serif; }
+html[data-theme="spider"] .avatar-tag { clip-path: none; background: var(--sv-cap); border: 3px solid var(--c-dark); font: 24px/1 'Bangers', sans-serif; letter-spacing: .06em; padding: 6px 14px; box-shadow: 4px 4px 0 var(--c-dark); }
+html[data-theme="spider"] .sec-num { font-family: 'Bangers', sans-serif; -webkit-text-stroke: 3px var(--c-accent); text-shadow: 6px 6px 0 color-mix(in srgb, var(--c-main) 55%, transparent); }
+html[data-theme="spider"] .sec-title {
+  clip-path: none; font: clamp(38px, 4.5vw, 66px)/1 'Bangers', sans-serif; letter-spacing: .05em;
+  background: var(--sv-cap); color: var(--c-dark); border: 4px solid var(--c-dark); box-shadow: 7px 7px 0 var(--c-main); padding: 6px 26px 2px;
+}
+html[data-theme="spider"] .sec-title::before { display: none; }
+html[data-theme="spider"] .sw-projects::before { background-image: radial-gradient(circle, var(--c-accent) 28%, transparent 31%); }
+html[data-theme="spider"] .filter { clip-path: none; font: 22px/1 'Bangers', sans-serif; letter-spacing: .05em; border: 3px solid var(--c-light); background: transparent; }
+html[data-theme="spider"] .filter:hover { background: rgb(255 255 255 / .1); }
+html[data-theme="spider"] .filter.on { background: var(--sv-cap); color: var(--c-dark); border-color: var(--c-dark); box-shadow: 4px 4px 0 var(--c-main); }
+html[data-theme="spider"] .pwrap { filter: none; }
+html[data-theme="spider"] .pwrap:hover { filter: none; }
+html[data-theme="spider"] .pcard { clip-path: none; border: 5px solid var(--c-dark); outline: 3px solid var(--c-light); box-shadow: 10px 10px 0 var(--c-main), -6px -5px 0 var(--c-accent); transition: box-shadow .2s steps(3); }
+html[data-theme="spider"] .pwrap:hover .pcard { box-shadow: 14px 14px 0 var(--c-accent), -6px -5px 0 var(--c-main); }
+html[data-theme="spider"] .pcover { clip-path: none; border-bottom: 5px solid var(--c-dark); }
+html[data-theme="spider"] .pcover-ph { font-family: 'Bangers', sans-serif; -webkit-text-stroke: 5px var(--c-light); paint-order: stroke fill; }
+html[data-theme="spider"] .pcat { clip-path: none; font: 20px/1 'Bangers', sans-serif; letter-spacing: .05em; border: 3px solid var(--c-dark); background: var(--sv-cap); color: var(--c-dark); rotate: -3deg; }
+html[data-theme="spider"] .pyear { clip-path: none; font: 20px/1 'Bangers', sans-serif; border: 3px solid var(--c-dark); background: var(--c-accent); color: var(--c-dark); }
+html[data-theme="spider"] .ptitle { font: 34px/1 'Bangers', sans-serif; letter-spacing: .04em; }
+html[data-theme="spider"] .featured .ptitle { font-size: 46px; }
+html[data-theme="spider"] .psum { font-size: 16px; color: color-mix(in srgb, var(--c-dark) 82%, transparent); }
+html[data-theme="spider"] .ptag { clip-path: none; font: 700 12px/1 'Comic Neue', sans-serif; border: 2px solid var(--c-dark); background: var(--c-light); color: var(--c-dark); box-shadow: 2px 2px 0 var(--c-accent); }
+html[data-theme="spider"] .sw-about::before { background: radial-gradient(circle, rgb(0 0 0 / .18) 28%, transparent 31%) 0 0 / 12px 12px, var(--c-main); clip-path: polygon(0 4%, 100% 0, 100% 96%, 0 100%); }
+html[data-theme="spider"] .about-text { clip-path: none; border: 4px solid var(--c-dark); border-radius: 30px; box-shadow: 9px 9px 0 var(--c-dark); font-size: 18px; }
+html[data-theme="spider"] .about-side { clip-path: none; border: 4px solid var(--c-light); box-shadow: 9px 9px 0 var(--c-accent); }
+html[data-theme="spider"] .stat-name { font: 24px/1 'Bangers', sans-serif; letter-spacing: .05em; }
+html[data-theme="spider"] .stat-rank { font: 18px/1 'Bangers', sans-serif; letter-spacing: .05em; }
+html[data-theme="spider"] .bar i { skew: none; height: 13px; border: 2px solid var(--c-light); background: transparent; }
+html[data-theme="spider"] .bar i.on { background: radial-gradient(circle, var(--c-dark) 30%, transparent 33%) 0 0 / 6px 6px, var(--c-main); }
+html[data-theme="spider"] .bar i.max { background: radial-gradient(circle, var(--c-dark) 30%, transparent 33%) 0 0 / 6px 6px, var(--sv-cap); }
+html[data-theme="spider"] .tag { clip-path: none; font: 700 13px/1 'Comic Neue', sans-serif; border: 2px solid var(--c-dark); box-shadow: 3px 3px 0 var(--c-accent); }
+html[data-theme="spider"] .free-img { filter: none; }
+html[data-theme="spider"] .free-img img { clip-path: none; border: 5px solid var(--c-dark); box-shadow: 10px 10px 0 var(--c-main); }
+html[data-theme="spider"] .sw-contact .rays { background: repeating-conic-gradient(from 0deg, var(--c-main) 0 1.5deg, transparent 1.5deg 6deg); opacity: .2; }
+html[data-theme="spider"] .mail-btn { clip-path: none; font-family: 'Bangers', sans-serif; letter-spacing: .05em; border: 5px solid var(--c-dark); outline: 3px solid var(--c-light); filter: none; box-shadow: 10px 10px 0 var(--c-accent); }
+html[data-theme="spider"] .band { background: var(--sv-cap); color: var(--c-dark); font: 44px/1 'Bangers', sans-serif; letter-spacing: .05em; border-block: 5px solid var(--c-dark); box-shadow: 0 -8px 0 var(--c-main); }
+html[data-theme="spider"] .band .track span::after { content: '★'; color: var(--c-main); }
+html[data-theme="spider"] .wipe i:nth-child(2) { background: var(--sv-cap); }
+html[data-theme="spider"] .pv-close { clip-path: none; border: 4px solid var(--c-dark); font-family: 'Bangers', sans-serif; box-shadow: 5px 5px 0 var(--c-accent); }
+html[data-theme="spider"] .pv-title { font-size: clamp(52px, 8vw, 130px); filter: none; }
+html[data-theme="spider"] .pv-text { clip-path: none; border: 4px solid var(--c-dark); outline: 3px solid var(--c-light); box-shadow: 10px 10px 0 var(--c-main); font-size: 18px; }
+html[data-theme="spider"] .pv-lead { font: italic 700 24px/1.4 'Comic Neue', sans-serif; }
+html[data-theme="spider"] .side-block h4 { clip-path: none; font: 28px/1 'Bangers', sans-serif; letter-spacing: .05em; background: var(--sv-cap); color: var(--c-dark); border: 3px solid var(--c-dark); box-shadow: 4px 4px 0 var(--c-main); }
+html[data-theme="spider"] .lbtn { clip-path: none; font: 22px/1.1 'Bangers', sans-serif; letter-spacing: .04em; border: 3px solid var(--c-dark); box-shadow: 5px 5px 0 var(--c-accent); }
+html[data-theme="spider"] .lbtn:hover { background: var(--sv-cap); }
+html[data-theme="spider"] .fbtn { border-color: var(--c-light); }
+html[data-theme="spider"] .fico { clip-path: none; font: 17px/1 'Bangers', sans-serif; border: 2px solid var(--c-dark); }
+html[data-theme="spider"] .media { filter: none; border: 4px solid var(--c-dark); box-shadow: 9px 9px 0 var(--c-main); }
+html[data-theme="spider"] .media:nth-child(even) { filter: none; box-shadow: 9px 9px 0 var(--c-accent); }
+html[data-theme="spider"] .pv-nav b { font-family: 'Bangers', sans-serif; letter-spacing: .04em; }
+html[data-theme="spider"] .pv-nav small { font: 20px/1 'Bangers', sans-serif; }
+/* Titre BD : lettrage contouré, impression décalée cyan / magenta */
+.svt-w {
+  display: inline-block; margin-right: .2em; rotate: var(--r, 0deg);
+  font-family: 'Bangers', sans-serif; letter-spacing: .03em; text-transform: uppercase; line-height: 1.02;
+  color: var(--c-light); -webkit-text-stroke: .09em var(--c-dark); paint-order: stroke fill;
+  text-shadow: -.05em 0 0 var(--c-accent), .07em .07em 0 var(--c-dark);
+}
+.pop .svt-w { animation: svt-slam .5s steps(4) both; animation-delay: calc(var(--i) * 90ms); }
+@keyframes svt-slam { 0% { scale: 2; opacity: 0; } 50% { scale: .92; opacity: 1; } 100% { scale: 1; } }
+
+/* ---------- Balatro : table de jeu rétro, cartes, panneaux arrondis, texte pixel ---------- */
+html[data-theme="balatro"] { --ba-orange: #fda200; --ba-slate: color-mix(in srgb, var(--c-dark) 78%, #6f8f96); --ba-deep: color-mix(in srgb, var(--c-dark) 82%, #000); }
+html[data-theme="balatro"] body { font-family: 'Jersey 10', monospace; font-size: 21px; line-height: 1.25; background: var(--c-dark); }
+html[data-theme="balatro"] body::after { content: ''; position: fixed; inset: 0; z-index: 140; pointer-events: none; background: repeating-linear-gradient(180deg, rgb(0 0 0 / .08) 0 2px, transparent 2px 5px); }
+html[data-theme="balatro"] .topbar { background: var(--ba-deep); border-bottom: 0; box-shadow: 0 6px 0 rgb(0 0 0 / .35); }
+html[data-theme="balatro"] .brand { font: 34px/1 'Jersey 10', monospace; letter-spacing: .03em; }
+html[data-theme="balatro"] .brand::before { rotate: 0deg; border-radius: 50%; background: var(--c-main); box-shadow: 0 0 0 3px #fff; }
+html[data-theme="balatro"] .nav a { clip-path: none; font: 26px/1 'Jersey 10', monospace; letter-spacing: .02em; border-radius: 10px; padding: 7px 16px 5px; }
+html[data-theme="balatro"] .nav a:hover { background: var(--c-accent); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--c-accent) 55%, #000); }
+html[data-theme="balatro"] .hero { clip-path: none; background: var(--ba-deep); color: #fff; }
+html[data-theme="balatro"] :is(.rays, .halftone, .slash-edge, .star) { display: none; }
+html[data-theme="balatro"] .sw-contact .rays { display: none; }
+html[data-theme="balatro"] .theme-deco.ba-swirl { display: block; position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+html[data-theme="balatro"] .theme-deco.ba-crt { display: block; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(0 0 0 / .55)); }
+html[data-theme="balatro"] .slash { left: var(--pad); top: 50px; bottom: 50px; width: min(62%, 980px); clip-path: none; border-radius: 22px; background: rgb(12 18 20 / .72); box-shadow: inset 0 0 0 4px rgb(255 255 255 / .1); }
+html[data-theme="balatro"] .slash::after { display: none; }
+html[data-theme="balatro"] .hero-in { padding: 100px calc(var(--pad) + 40px) 110px; }
+html[data-theme="balatro"] .kicker { clip-path: none; rotate: 0deg; border-radius: 9px; background: var(--c-accent); color: #fff; font: 28px/1 'Jersey 10', monospace; letter-spacing: .04em; padding: 5px 16px 3px; box-shadow: 0 5px 0 color-mix(in srgb, var(--c-accent) 55%, #000); }
+html[data-theme="balatro"] .kicker::before { display: none; }
+html[data-theme="balatro"] .hero-name { font-size: clamp(64px, 9vw, 150px); rotate: 0deg; filter: none; }
+html[data-theme="balatro"] .role-wrap { rotate: 0deg; filter: none; }
+html[data-theme="balatro"] .role { clip-path: none; border-radius: 12px; background: var(--c-main); color: #fff; font: clamp(26px, 2.6vw, 38px)/1 'Jersey 10', monospace; padding: 8px 22px 5px; box-shadow: 0 6px 0 color-mix(in srgb, var(--c-main) 55%, #000); }
+html[data-theme="balatro"] .intro { clip-path: none; border: 0; border-radius: 14px; background: rgb(0 0 0 / .35); color: #fff; font-size: 23px; line-height: 1.2; box-shadow: inset 0 0 0 3px rgb(255 255 255 / .1); }
+html[data-theme="balatro"] .chip { clip-path: none; border-radius: 10px; font: 26px/1 'Jersey 10', monospace; letter-spacing: .02em; padding: 8px 18px 5px; background: var(--c-accent); color: #fff; box-shadow: 0 5px 0 color-mix(in srgb, var(--c-accent) 55%, #000); }
+html[data-theme="balatro"] .chip:nth-child(even) { background: var(--c-main); color: #fff; box-shadow: 0 5px 0 color-mix(in srgb, var(--c-main) 55%, #000); }
+html[data-theme="balatro"] .chip:hover { background: var(--ba-orange); color: #fff; translate: 0 -3px; }
+/* Photo : une carte à jouer qui se balance */
+html[data-theme="balatro"] .avatar { filter: none; rotate: 0deg; animation: ba-sway 3.2s ease-in-out infinite alternate; }
+@keyframes ba-sway { from { rotate: 3deg; translate: 0 0; } to { rotate: 7deg; translate: 0 -10px; } }
+html[data-theme="balatro"] .avatar-frame { clip-path: none; position: relative; border-radius: 22px; padding: 30px 16px; background: #f4f1ea; box-shadow: 0 12px 0 rgb(0 0 0 / .45), inset 0 0 0 3px #d8d2c4; }
+html[data-theme="balatro"] .avatar-frame::before, html[data-theme="balatro"] .avatar-frame::after { content: '♥'; position: absolute; left: 14px; top: 4px; font: 28px/1 'Jersey 10', monospace; color: var(--c-main); }
+html[data-theme="balatro"] .avatar-frame::after { left: auto; top: auto; right: 14px; bottom: 4px; rotate: 180deg; }
+html[data-theme="balatro"] .avatar-in { clip-path: none; border-radius: 12px; font-family: 'Jersey 10', monospace; }
+html[data-theme="balatro"] .avatar-tag { clip-path: none; rotate: -6deg; border-radius: 9px; background: var(--ba-orange); color: #fff; font: 28px/1 'Jersey 10', monospace; letter-spacing: .02em; padding: 6px 14px 3px; box-shadow: 0 5px 0 color-mix(in srgb, var(--ba-orange) 55%, #000); }
+html[data-theme="balatro"] .sec-num { font-family: 'Jersey 10', monospace; color: rgb(255 255 255 / .08); -webkit-text-stroke: 0; }
+html[data-theme="balatro"] .sec-title { clip-path: none; rotate: 0deg; border-radius: 12px; background: var(--c-main); color: #fff; font: clamp(40px, 4.4vw, 64px)/1 'Jersey 10', monospace; letter-spacing: .03em; padding: 8px 26px 4px; box-shadow: 0 7px 0 color-mix(in srgb, var(--c-main) 55%, #000); }
+html[data-theme="balatro"] .sec-title::before { display: none; }
+html[data-theme="balatro"] .sw-projects::before { display: none; }
+html[data-theme="balatro"] .filter { clip-path: none; border-radius: 10px; font: 25px/1 'Jersey 10', monospace; background: var(--ba-slate); color: #fff; box-shadow: 0 4px 0 rgb(0 0 0 / .4); }
+html[data-theme="balatro"] .filter:hover { background: color-mix(in srgb, var(--ba-slate) 80%, #fff); }
+html[data-theme="balatro"] .filter.on { background: var(--c-accent); box-shadow: 0 4px 0 color-mix(in srgb, var(--c-accent) 55%, #000); }
+/* Cartes de projet : cartes à jouer */
+html[data-theme="balatro"] .pwrap { filter: none; rotate: -1deg; transition: translate .2s, rotate .2s; }
+html[data-theme="balatro"] .pwrap:nth-child(even) { rotate: 1deg; }
+html[data-theme="balatro"] .pwrap:hover { filter: none; translate: 0 -12px; rotate: 0deg; }
+html[data-theme="balatro"] .pcard { clip-path: none; border-radius: 20px; padding: 10px; background: #f4f1ea; color: var(--c-dark); box-shadow: 0 10px 0 rgb(0 0 0 / .45), inset 0 0 0 3px #d8d2c4; }
+html[data-theme="balatro"] .pwrap:hover .pcard { box-shadow: 0 18px 0 rgb(0 0 0 / .35), inset 0 0 0 3px #d8d2c4, 0 0 0 4px var(--ba-orange); }
+html[data-theme="balatro"] .pcover { clip-path: none; border-radius: 12px; }
+html[data-theme="balatro"] .pcover-ph { font-family: 'Jersey 10', monospace; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--c-main) 80%, #000) 0 10px, var(--c-main) 10px 20px); color: #f4f1ea; }
+html[data-theme="balatro"] .pcat { clip-path: none; border-radius: 8px; font: 22px/1 'Jersey 10', monospace; padding: 5px 12px 2px; box-shadow: 0 3px 0 color-mix(in srgb, var(--c-main) 55%, #000); }
+html[data-theme="balatro"] .pyear { clip-path: none; rotate: 0deg; border-radius: 8px; background: var(--c-accent); color: #fff; font: 22px/1 'Jersey 10', monospace; padding: 5px 10px 2px; box-shadow: 0 3px 0 color-mix(in srgb, var(--c-accent) 55%, #000); }
+html[data-theme="balatro"] .pbadges span { border-radius: 6px; font: 20px/1 'Jersey 10', monospace; }
+html[data-theme="balatro"] .pbody { padding: 14px 10px 8px; }
+html[data-theme="balatro"] .ptitle { font: 38px/.95 'Jersey 10', monospace; text-transform: none; }
+html[data-theme="balatro"] .featured .ptitle { font-size: 50px; }
+html[data-theme="balatro"] .psum { font-size: 21px; line-height: 1.1; color: color-mix(in srgb, var(--c-dark) 80%, transparent); }
+html[data-theme="balatro"] .ptag { clip-path: none; border-radius: 6px; font: 19px/1 'Jersey 10', monospace; text-transform: none; padding: 4px 9px 2px; background: var(--c-dark); }
+html[data-theme="balatro"] .sw-about::before { clip-path: none; inset: 40px var(--pad); border-radius: 30px; background: var(--ba-slate); box-shadow: inset 0 0 0 5px rgb(255 255 255 / .08), 0 10px 0 rgb(0 0 0 / .35); }
+html[data-theme="balatro"] .sw-about .sec { padding-inline: calc(var(--pad) + 40px); }
+html[data-theme="balatro"] .about-text { clip-path: none; border: 0; border-radius: 16px; background: rgb(0 0 0 / .3); color: #fff; font-size: 23px; line-height: 1.2; }
+html[data-theme="balatro"] .about-side { clip-path: none; border-radius: 16px; background: var(--ba-deep); box-shadow: 0 6px 0 rgb(0 0 0 / .35); }
+html[data-theme="balatro"] .stat-name { font: 26px/1 'Jersey 10', monospace; }
+html[data-theme="balatro"] .stat-rank { font: 22px/1 'Jersey 10', monospace; color: var(--ba-orange); }
+html[data-theme="balatro"] .bar i { skew: none; height: 14px; border-radius: 4px; background: rgb(255 255 255 / .1); }
+html[data-theme="balatro"] .bar i.on { background: var(--c-accent); }
+html[data-theme="balatro"] .bar i.max { background: var(--c-main); }
+html[data-theme="balatro"] .tag { clip-path: none; border-radius: 8px; font: 21px/1 'Jersey 10', monospace; text-transform: none; padding: 5px 11px 2px; box-shadow: 0 3px 0 rgb(0 0 0 / .35); }
+html[data-theme="balatro"] .free-img { filter: none; rotate: 2deg; }
+html[data-theme="balatro"] .free-img img { clip-path: none; border-radius: 18px; border: 10px solid #f4f1ea; box-shadow: 0 10px 0 rgb(0 0 0 / .45); }
+html[data-theme="balatro"] .mail-btn { clip-path: none; filter: none; border-radius: 16px; font-family: 'Jersey 10', monospace; letter-spacing: .02em; padding: 18px 40px 12px; box-shadow: 0 9px 0 color-mix(in srgb, var(--c-main) 55%, #000); }
+html[data-theme="balatro"] .mail-btn:hover { background: var(--ba-orange); color: #fff; }
+html[data-theme="balatro"] .contact .chip:nth-child(odd) { background: var(--c-accent); color: #fff; }
+html[data-theme="balatro"] .contact .chip:nth-child(even) { background: var(--c-main); color: #fff; }
+html[data-theme="balatro"] .band { rotate: 0deg; margin: 40px 0 0; border-radius: 0; box-shadow: 0 -6px 0 rgb(0 0 0 / .35); font: 46px/1 'Jersey 10', monospace; }
+html[data-theme="balatro"] .band .track span::after { content: '♠'; color: var(--c-dark); }
+html[data-theme="balatro"] .foot { font-size: 20px; }
+html[data-theme="balatro"] .wipe i { skew: none; }
+html[data-theme="balatro"] .wipe i:nth-child(2) { background: var(--c-accent); }
+html[data-theme="balatro"] .pv-close { clip-path: none; border-radius: 14px; font-family: 'Jersey 10', monospace; box-shadow: 0 5px 0 color-mix(in srgb, var(--c-main) 55%, #000); }
+html[data-theme="balatro"] .pv-close:hover { background: var(--ba-orange); color: #fff; rotate: 0deg; }
+html[data-theme="balatro"] .pv-head { clip-path: none; }
+html[data-theme="balatro"] .pv-title { rotate: 0deg; filter: none; font-size: clamp(56px, 8vw, 140px); }
+html[data-theme="balatro"] .pv-text { clip-path: none; border-radius: 18px; background: var(--ba-slate); color: #fff; font-size: 23px; line-height: 1.25; box-shadow: 0 8px 0 rgb(0 0 0 / .35); }
+html[data-theme="balatro"] .pv-lead { font: 28px/1.15 'Jersey 10', monospace; color: var(--ba-orange); }
+html[data-theme="balatro"] .side-block h4 { clip-path: none; rotate: 0deg; border-radius: 10px; font: 32px/1 'Jersey 10', monospace; padding: 6px 18px 3px; box-shadow: 0 5px 0 color-mix(in srgb, var(--c-main) 55%, #000); }
+html[data-theme="balatro"] .lbtn { clip-path: none; border-radius: 12px; font: 27px/1 'Jersey 10', monospace; text-transform: none; box-shadow: 0 5px 0 rgb(0 0 0 / .4); }
+html[data-theme="balatro"] .lbtn:hover { background: var(--ba-orange); color: #fff; translate: 0 -3px; }
+html[data-theme="balatro"] .fbtn { background: var(--ba-slate); color: #fff; }
+html[data-theme="balatro"] .fbtn small { font-family: 'Jersey 10', monospace; font-size: 17px; }
+html[data-theme="balatro"] .fico { clip-path: none; border-radius: 10px; font: 20px/1 'Jersey 10', monospace; }
+html[data-theme="balatro"] .media { filter: none; border-radius: 16px; padding: 10px; background: #f4f1ea; box-shadow: 0 9px 0 rgb(0 0 0 / .45); }
+html[data-theme="balatro"] .media:nth-child(even) { filter: none; }
+html[data-theme="balatro"] .media :is(img, video, .embed) { border-radius: 9px; overflow: hidden; }
+html[data-theme="balatro"] .media figcaption { font: 20px/1.15 'Jersey 10', monospace; }
+html[data-theme="balatro"] .pv-nav small { font: 22px/1 'Jersey 10', monospace; color: var(--ba-orange); }
+html[data-theme="balatro"] .pv-nav b { font-family: 'Jersey 10', monospace; text-transform: none; }
+/* Titre : lettres pixel qui ondulent */
+.bat-w { display: inline-block; white-space: nowrap; margin-right: .22em; }
+.bat-l {
+  display: inline-block; font-family: 'Jersey 10', monospace; line-height: .95; text-transform: uppercase;
+  color: #fff; text-shadow: 0 .06em 0 rgb(0 0 0 / .5), .04em 0 0 var(--c-main), -.04em 0 0 var(--c-accent);
+  rotate: var(--r, 0deg); animation: bat-wave 1.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -140ms);
+}
+.pop .bat-l { animation: bat-pop .35s steps(3) both, bat-wave 1.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 45ms), calc(var(--i) * -140ms); }
+@keyframes bat-pop { from { scale: 0; opacity: 0; } }
+@keyframes bat-wave { from { translate: 0 -.035em; } to { translate: 0 .035em; rotate: calc(var(--r, 0deg) * -1); } }
+
+/* ---------- Édition ---------- */
+.edit-btn, .card-ctl, .newcard { display: none !important; }
+html.editing .edit-btn { display: inline-flex !important; }
+html.editing .card-ctl { display: flex !important; }
+html.editing .newcard { display: grid !important; }
+.edit-btn {
+  position: absolute; z-index: 20; top: 26px; right: var(--pad); align-items: center; gap: 8px; border: 0; cursor: pointer;
+  font: 17px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .06em; padding: 10px 18px 8px;
+  background: var(--c-accent); color: var(--c-dark); clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+}
+.edit-btn:hover { background: var(--c-light); }
+.hero .edit-btn { top: 30px; }
+.pview .edit-btn { position: fixed; top: 26px; right: auto; left: 22px; z-index: 230; }
+.card-ctl { position: absolute; z-index: 3; bottom: -16px; right: 10px; gap: 4px; }
+.ib {
+  border: 0; cursor: pointer; width: 34px; height: 34px; padding: 0; font: 700 17px/1 'Rubik', sans-serif;
+  background: var(--c-light); color: var(--c-dark); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+}
+.ib:hover { background: var(--c-accent); color: var(--c-dark); }
+.ib.del { background: var(--c-main); color: var(--c-on-main); }
+.ib.del:hover { background: var(--c-accent); color: var(--c-dark); }
+.newcard {
+  place-items: center; min-height: 320px; cursor: pointer; background: transparent; border: 3px dashed #444; color: #999;
+  font: 30px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .04em; transition: border-color .15s, color .15s;
+}
+.newcard:hover { border-color: var(--c-accent); color: var(--c-accent); }
+
+/* Barre d'outils */
+.tools {
+  position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 150; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px;
+  max-width: calc(100vw - 20px); padding: 10px 14px; background: rgb(11 11 13 / .94); border: 3px solid var(--c-main); box-shadow: 8px 8px 0 var(--c-main);
+}
+html.view .tools, html.preview .tools { display: none; }
+/* Panneau d'édition ouvert : la barre se décale dans la partie visible de la page */
+html.dr-open .tools { left: calc((100vw - min(520px, 100vw)) / 2); }
+@media (max-width: 1000px) { html.dr-open .tools { display: none; } }
+.pbtn {
+  border: 0; cursor: pointer; padding: 10px 18px 8px; text-decoration: none; white-space: nowrap;
+  font: 17px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .05em;
+  background: var(--c-light); color: var(--c-dark); clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+}
+.pbtn.main { background: var(--c-main); color: var(--c-on-main); }
+select.pbtn { appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-position: right 16px center, right 11px center; background-size: 5px 5px; background-repeat: no-repeat; }
+select.pbtn option { background: #18181c; color: #fff; font-family: 'Rubik', sans-serif; }
+html[data-theme="balatro"] .pbtn { clip-path: none; border-radius: 9px; font-family: 'Jersey 10', monospace; font-size: 22px; padding: 8px 16px 5px; }
+html[data-theme="balatro"] select.pbtn { padding-right: 30px; }
+html[data-theme="spider"] .pbtn { clip-path: none; font-family: 'Bangers', sans-serif; font-size: 20px; border: 2px solid var(--c-dark); }
+.pbtn:hover { background: var(--c-accent); color: var(--c-dark); }
+.pbtn.danger { background: #3a0d12; color: #ff8a8a; }
+.pbtn.danger:hover { background: var(--c-main); color: #fff; }
+.only-edit { display: none; }
+html.editing .only-edit { display: inline-block; }
+.save-status { font: 15px/1 'Bebas Neue', sans-serif; letter-spacing: .1em; color: #bbb; padding: 4px 6px 2px; }
+.save-status[data-kind="ok"] { color: var(--c-accent); }
+.save-status[data-kind="warn"] { color: var(--c-dark); background: var(--c-accent); padding: 4px 8px 2px; }
+.save-status[data-kind="err"] { color: #fff; background: var(--c-main); padding: 4px 8px 2px; }
+.toast {
+  position: fixed; left: 50%; bottom: 92px; translate: -50% 0; z-index: 500; display: none; max-width: 90vw;
+  background: var(--c-accent); color: var(--c-dark); font: 18px/1.1 'Anton', sans-serif; letter-spacing: .03em;
+  padding: 12px 22px 10px; clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);
+}
+.toast.show { display: block; }
+.toast.err { background: var(--c-main); color: #fff; }
+
+/* Panneau d'édition */
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 300; width: min(520px, 100vw); overflow-y: auto; overscroll-behavior: contain;
+  padding: 26px 26px 120px; background: #121215; color: #eee; border-left: 6px solid var(--c-main);
+  box-shadow: -24px 0 60px rgb(0 0 0 / .55); translate: 105% 0; transition: translate .35s cubic-bezier(.7, 0, .2, 1);
+}
+.drawer.open { translate: 0 0; }
+.dr-head { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.dr-title {
+  margin: 0; font: 30px/1 'Anton', sans-serif; text-transform: uppercase; font-weight: normal; letter-spacing: .03em;
+  background: var(--c-light); color: var(--c-dark); padding: 7px 26px 7px 12px; clip-path: polygon(0 8%, 100% 0, 95% 100%, 1% 92%); rotate: -2deg;
+}
+.dr-head .ib { margin-left: auto; width: 42px; height: 42px; font-size: 24px; }
+.f { display: grid; gap: 6px; margin-bottom: 16px; }
+.f-l { font: 16px/1 'Bebas Neue', sans-serif; letter-spacing: .12em; color: var(--c-accent); }
+.drawer input[type="text"], .drawer input[type="number"], .drawer textarea, .drawer select {
+  width: 100%; padding: 9px 11px; background: #1d1d22; color: #fff; border: 2px solid #2c2c33; outline: none; font: 15px/1.45 'Rubik', sans-serif;
+}
+.drawer input:focus, .drawer textarea:focus, .drawer select:focus { border-color: var(--c-accent); }
+.drawer textarea { resize: vertical; }
+.drawer input[type="color"] { width: 100%; height: 40px; padding: 2px; background: #1d1d22; border: 2px solid #2c2c33; cursor: pointer; }
+.drawer input[type="range"] { width: 100%; accent-color: var(--c-main); }
+.f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.f-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.f-check { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: pointer; font-size: 15px; }
+.f-check input { width: 18px; height: 18px; accent-color: var(--c-main); }
+.f-group { margin-top: 26px; padding-top: 18px; border-top: 2px solid #26262c; }
+.f-group > h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font: 22px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .05em; font-weight: normal; }
+.f-group > h3::before { content: ''; width: 10px; height: 10px; background: var(--c-main); rotate: 45deg; }
+.lrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; margin-bottom: 8px; padding: 10px; background: #18181c; border-left: 4px solid var(--c-main); }
+.lrow-in { display: grid; gap: 6px; min-width: 0; }
+.lrow-ctl { display: flex; gap: 3px; }
+.lrow-ctl .ib { width: 28px; height: 28px; font-size: 14px; }
+.thumb { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; background: #000 center / cover no-repeat; color: #888; font: 16px/1 'Bebas Neue', sans-serif; letter-spacing: .1em; }
+.thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb-small { max-width: 220px; }
+.mini { font: 13px/1.3 'Rubik', sans-serif; color: #aaa; word-break: break-all; }
+.f-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.inline { display: flex; gap: 8px; width: 100%; }
+.inline input { flex: 1; min-width: 0; }
+.hint { margin: -4px 0 14px; color: #999; font-size: 13px; line-height: 1.45; }
+.presets { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 16px; padding-left: 6px; }
+.preset { width: 30px; height: 30px; border: 3px solid #fff; cursor: pointer; rotate: 45deg; padding: 0; }
+.rank-out { font: 15px/1 'Anton', sans-serif; color: var(--c-accent); min-width: 56px; text-align: right; }
+.progress { height: 6px; background: #2a2a2e; margin-top: 6px; }
+.progress i { display: block; height: 100%; background: var(--c-accent); width: 0; transition: width .2s; }
+</style>
+</head>
+<body class="anim">
+<div id="app"></div>
+
+<div class="tools" id="tools">
+  <button class="pbtn main" id="t-edit">Modifier</button>
+  <button class="pbtn only-edit" id="t-layout">Mise en page</button>
+  <select class="pbtn tsel" id="t-style" title="Style du portfolio">
+    <option value="persona">Style Persona</option>
+    <option value="spider">Style Spider-Verse</option>
+    <option value="balatro">Style Balatro</option>
+  </select>
+  <a class="pbtn" href="/portfolio?view" target="_blank" title="Ce que verront les visiteurs, sans les outils">Version publique ↗</a>
+  <button class="pbtn" id="t-publish" title="Mettre en ligne la version publique (lecture seule) sur GitHub Pages, avec un lien à partager">Publier en ligne</button>
+  <a class="pbtn" id="t-link" target="_blank" hidden title="Ton portfolio en ligne : c'est ce lien que tu partages">Lien public ↗</a>
+  <button class="pbtn" id="t-export" title="Télécharger une copie de secours du contenu (.json)">Exporter</button>
+  <button class="pbtn" id="t-import" title="Charger une copie de secours (.json)">Importer</button>
+  <a class="pbtn" href="/" title="Accueil des overlays">Overlays</a>
+  <span class="save-status" id="save-status"></span>
+</div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<script>window.PF_STATIC = {"v":1,"seed":1,"siteTitle":"","style":"persona","palettes":{"persona":{"main":"#e60012","accent":"#ffd400","dark":"#0b0b0d","light":"#ffffff","paper":"#f3efe6"},"spider":{"main":"#ff2d6f","accent":"#22d3ff","dark":"#0d0b14","light":"#fffdf4","paper":"#fff6d8"},"balatro":{"main":"#fe5f55","accent":"#009dff","dark":"#1e2b2d","light":"#ffffff","paper":"#34494c"}},"theme":{"main":"#e60012","accent":"#ffd400","dark":"#0b0b0d","light":"#ffffff","paper":"#f3efe6"},"layout":{"cols":3,"band":"Take your heart ✦ Portfolio ✦ Showtime"},"profile":{"kicker":"Portfolio","name":"Prénom Nom","role":"Ton métier · Ta spécialité","status":"Disponible","avatar":"","showAvatar":true,"intro":"Une ou deux phrases pour te présenter : ce que tu crées, ce qui te fait vibrer et ce que tu cherches.","links":[{"label":"GitHub","url":"https://github.com/"},{"label":"LinkedIn","url":"https://www.linkedin.com/"},{"label":"Twitch","url":"https://www.twitch.tv/"}]},"sections":[{"id":"projets","type":"projects","title":"Projets","show":true},{"id":"a-propos","type":"about","title":"À propos","show":true,"text":"Raconte ton parcours en quelques paragraphes : d'où tu viens, ce que tu as appris, ce qui rend ton travail unique.\n\nLaisse une ligne vide pour commencer un nouveau paragraphe.","skills":[{"name":"Compétence 1","lvl":5},{"name":"Compétence 2","lvl":4},{"name":"Compétence 3","lvl":4},{"name":"Compétence 4","lvl":3}],"tags":["Outil 1","Outil 2","Outil 3","Outil 4","Outil 5"]},{"id":"contact","type":"contact","title":"Contact","show":true,"text":"Un projet, une question, une collab ? Écris-moi.","email":"prenom.nom@mail.com","links":[]}],"projects":[{"id":"e1pcfm7","title":"Projet phare","category":"Jeu vidéo","year":"2026","featured":true,"hidden":false,"cover":"","summary":"Le projet dont tu es le plus fier, en une ou deux phrases.","body":"Le contexte : pour qui, pourquoi, en combien de temps.\n\nTon rôle et ce que tu as fait concrètement.\n\nLe résultat : chiffres, retours, ce que tu en as appris.","tags":["Tag 1","Tag 2"],"media":[],"links":[{"label":"Voir le projet","url":"https://"}],"files":[]},{"id":"ot11st9","title":"Deuxième projet","category":"Design","year":"2025","featured":false,"hidden":false,"cover":"","summary":"Une phrase qui donne envie de cliquer.","body":"Décris le projet ici.","tags":["Tag"],"media":[],"links":[],"files":[]},{"id":"9o5oupm","title":"Troisième projet","category":"Vidéo","year":"2024","featured":false,"hidden":false,"cover":"","summary":"Une phrase qui donne envie de cliquer.","body":"Décris le projet ici.","tags":["Tag"],"media":[],"links":[],"files":[]}],"savedAt":1797498349466};</script>
+<script>
+// ===================================================================
+// Outils
+// ===================================================================
+const params = new URLSearchParams(location.search);
+// Version publiée sur GitHub Pages : contenu intégré à la page, toujours en lecture seule
+const STATIC = window.PF_STATIC || null;
+const VIEW = params.has('view') || !!STATIC;
+const PREVIEW = params.has('preview');
+const root = document.documentElement;
+if (VIEW) root.classList.add('view');
+if (PREVIEW) root.classList.add('preview');
+const ON_SERVER = location.protocol.startsWith('http');
+const KEY = 'portfolio-v1';
+const $ = (s) => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+// h('div', { class, text, onclick, ... }, ...enfants)
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false && c !== '') e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const bg = (u) => (u ? `background-image:url(${JSON.stringify(u)})` : '');
+// N'accepte que des liens web, mail, téléphone ou fichiers du site (jamais « javascript: »)
+function safeUrl(u) {
+  u = String(u || '').trim();
+  if (!u) return '';
+  if (/^(https?:|mailto:|tel:)/i.test(u) || u.startsWith('/') || u.startsWith('./')) return u;
+  if (/^[\w-]+(\.[\w-]+)+/.test(u)) return 'https://' + u;
+  return '';
+}
+const paras = (t) => String(t || '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean)
+  .map((s) => h('p', {}, s.split('\n').flatMap((l, i) => (i ? [h('br'), l] : [l]))));
+const initials = (n) => String(n || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase();
+function fmtSize(n) {
+  if (!n) return '';
+  const u = ['o', 'Ko', 'Mo', 'Go']; let i = 0;
+  while (n >= 1024 && i < 3) { n /= 1024; i++; }
+  return `${n.toFixed(n < 10 && i ? 1 : 0)} ${u[i]}`;
+}
+const ext = (name) => (String(name || '').match(/\.([a-z0-9]{1,5})$/i)?.[1] || 'fichier').toUpperCase();
+
+// Lettres découpées (même principe que l'overlay)
+function hash(str) {
+  let x = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { x = Math.imul(x ^ str.charCodeAt(i), 3432918353); x = (x << 13) | (x >>> 19); }
+  return x >>> 0;
+}
+function rng(seed) {
+  let a = hash(String(seed));
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+const FONTS = ['fa', 'fb', 'fc', 'fd', 'fe', 'ff'];
+const SKINS = ['sk-l', 'sk-d', 'sk-m', 'sk-l', 'sk-d', 'sk-o', 'sk-l'];
+const CUTS = ['cut1', 'cut2', 'cut3', 'cut4'];
+function ransom(text, seed) {
+  const r = rng(seed);
+  const out = h('span', { class: 'ransom pop' });
+  let i = 0, prev = '';
+  for (const part of String(text).split(/(\s+)/)) {
+    if (!part) continue;
+    if (/^\s+$/.test(part)) { out.append(h('span', { class: 'rsp' })); continue; }
+    const w = h('span', { class: 'rw' });
+    for (const ch of part) {
+      let skin; do { skin = pick(r, SKINS); } while (skin === prev); prev = skin;
+      const l = h('span', { class: `rl ${pick(r, FONTS)} ${skin} ${pick(r, CUTS)}${i === 0 ? ' big' : ''}${r() < 0.22 ? ' lc' : ''}`, text: ch });
+      l.style.setProperty('--r', `${(r() * 16 - 8).toFixed(1)}deg`);
+      l.style.setProperty('--s', (0.86 + r() * 0.3).toFixed(2));
+      l.style.setProperty('--y', `${((r() - 0.5) * 0.16).toFixed(2)}em`);
+      l.style.setProperty('--i', i++);
+      w.append(l);
+    }
+    out.append(w);
+  }
+  return out;
+}
+// Titre Spider-Verse : mots de BD contourés, légèrement penchés
+function comicTitle(text, seed) {
+  const r = rng(seed);
+  const out = h('span', { class: 'ransom pop' });
+  String(text).split(/\s+/).filter(Boolean).forEach((w, i) => {
+    const s = h('span', { class: 'svt-w', text: w });
+    s.style.setProperty('--r', `${(r() * 6 - 3).toFixed(1)}deg`);
+    s.style.setProperty('--i', i);
+    out.append(s);
+  });
+  return out;
+}
+// Titre Balatro : lettres pixel qui ondulent
+function pixelTitle(text, seed) {
+  const r = rng(seed);
+  const out = h('span', { class: 'ransom pop' });
+  let i = 0;
+  for (const part of String(text).split(/\s+/).filter(Boolean)) {
+    const w = h('span', { class: 'bat-w' });
+    for (const ch of part) {
+      const l = h('span', { class: 'bat-l', text: ch });
+      l.style.setProperty('--r', `${(r() * 4 - 2).toFixed(1)}deg`);
+      l.style.setProperty('--i', i++);
+      w.append(l);
+    }
+    out.append(w);
+  }
+  return out;
+}
+const fancy = (text, seed) => (data.style === 'spider' ? comicTitle(text, seed) : data.style === 'balatro' ? pixelTitle(text, seed) : ransom(text, seed));
+// Les titres ne « repoppent » pas à chaque modification : on réutilise le même élément
+const ransomCache = new Map();
+function ransomOnce(text, seed) {
+  const k = data.style + '\u0000' + text + '\u0000' + seed;
+  let n = ransomCache.get(k);
+  if (!n) {
+    if (ransomCache.size > 300) ransomCache.clear();
+    n = fancy(text, seed);
+    ransomCache.set(k, n);
+    setTimeout(() => n.classList.remove('pop'), 1800);
+  }
+  return n;
+}
+
+// Vidéos et liens : YouTube, Vimeo, Twitch, ou fichier image / vidéo direct
+function toEmbed(u) {
+  let m;
+  if ((m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/)))
+    return { kind: 'frame', src: `https://www.youtube-nocookie.com/embed/${m[1]}`, thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, label: 'YouTube' };
+  if ((m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/))) return { kind: 'frame', src: `https://player.vimeo.com/video/${m[1]}`, label: 'Vimeo' };
+  if ((m = u.match(/twitch\.tv\/videos\/(\d+)/))) return { kind: 'frame', src: `https://player.twitch.tv/?video=${m[1]}&parent=${location.hostname}&autoplay=false`, label: 'Twitch' };
+  if ((m = u.match(/clips\.twitch\.tv\/([\w-]+)|twitch\.tv\/\w+\/clip\/([\w-]+)/))) return { kind: 'frame', src: `https://clips.twitch.tv/embed?clip=${m[1] || m[2]}&parent=${location.hostname}&autoplay=false`, label: 'Clip Twitch' };
+  if (/\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(u)) return { kind: 'video', src: u, label: 'Vidéo' };
+  if (/\.(png|jpe?g|gif|webp|avif)(\?|#|$)/i.test(u)) return { kind: 'image', src: u, thumb: u, label: 'Image' };
+  return { kind: 'frame', src: u, label: 'Page intégrée' };
+}
+const isImage = (m) => m.type === 'image' || (m.type === 'embed' && toEmbed(m.url).kind === 'image');
+function thumbOf(m) {
+  if (m.type === 'image') return m.url;
+  if (m.type === 'embed') return toEmbed(m.url).thumb || '';
+  return '';
+}
+const coverOf = (p) => p.cover || p.media.map(thumbOf).find(Boolean) || '';
+
+// ===================================================================
+// Données
+// ===================================================================
+const RANKS = ['—', 'Rang 1', 'Rang 2', 'Rang 3', 'Rang 4', 'MAX'];
+const TYPE_NAMES = { projects: 'Projets', about: 'À propos', contact: 'Contact', text: 'Texte libre' };
+// Les trois styles et leurs couleurs d'origine
+const STYLES = [['persona', 'Persona'], ['spider', 'Spider-Verse'], ['balatro', 'Balatro']];
+const STYLE_COLORS = {
+  persona: { main: '#e60012', accent: '#ffd400', dark: '#0b0b0d', light: '#ffffff', paper: '#f3efe6' },
+  spider: { main: '#ff2d6f', accent: '#22d3ff', dark: '#0d0b14', light: '#fffdf4', paper: '#fff6d8' },
+  balatro: { main: '#fe5f55', accent: '#009dff', dark: '#1e2b2d', light: '#ffffff', paper: '#34494c' },
+};
+const STYLE_PRESETS = {
+  persona: [['#e60012', '#ffd400'], ['#1e6bff', '#ffd400'], ['#ffd400', '#e60012'], ['#18c26b', '#ffd400'], ['#ff2bd6', '#22d3ff'], ['#ff7a00', '#ffffff'], ['#8a2be2', '#00e5ff']],
+  spider: [['#ff2d6f', '#22d3ff'], ['#e8112d', '#1e6bff'], ['#9b5cff', '#ff2d6f'], ['#ff7a00', '#22d3ff'], ['#00c2a8', '#ff2d6f'], ['#ffd400', '#ff2d6f']],
+  balatro: [['#fe5f55', '#009dff'], ['#009dff', '#fe5f55'], ['#4bc292', '#fda200'], ['#fda200', '#8867a5'], ['#8867a5', '#4bc292'], ['#e8112d', '#fda200']],
+};
+function defaults() {
+  return {
+    v: 1, seed: 1, siteTitle: '', style: 'persona', palettes: {},
+    theme: { ...STYLE_COLORS.persona },
+    layout: { cols: 3, band: 'Take your heart ✦ Portfolio ✦ Showtime' },
+    profile: {
+      kicker: 'Portfolio', name: 'Prénom Nom', role: 'Ton métier · Ta spécialité', status: 'Disponible', avatar: '', showAvatar: true,
+      intro: "Une ou deux phrases pour te présenter : ce que tu crées, ce qui te fait vibrer et ce que tu cherches.",
+      links: [{ label: 'GitHub', url: 'https://github.com/' }, { label: 'LinkedIn', url: 'https://www.linkedin.com/' }, { label: 'Twitch', url: 'https://www.twitch.tv/' }],
+    },
+    sections: [
+      { id: 'projets', type: 'projects', title: 'Projets', show: true },
+      {
+        id: 'a-propos', type: 'about', title: 'À propos', show: true,
+        text: "Raconte ton parcours en quelques paragraphes : d'où tu viens, ce que tu as appris, ce qui rend ton travail unique.\n\nLaisse une ligne vide pour commencer un nouveau paragraphe.",
+        skills: [{ name: 'Compétence 1', lvl: 5 }, { name: 'Compétence 2', lvl: 4 }, { name: 'Compétence 3', lvl: 4 }, { name: 'Compétence 4', lvl: 3 }],
+        tags: ['Outil 1', 'Outil 2', 'Outil 3', 'Outil 4', 'Outil 5'],
+      },
+      { id: 'contact', type: 'contact', title: 'Contact', show: true, text: 'Un projet, une question, une collab ? Écris-moi.', email: 'prenom.nom@mail.com', links: [] },
+    ],
+    projects: [
+      { id: uid(), title: 'Projet phare', category: 'Jeu vidéo', year: '2026', featured: true, hidden: false, cover: '',
+        summary: 'Le projet dont tu es le plus fier, en une ou deux phrases.',
+        body: "Le contexte : pour qui, pourquoi, en combien de temps.\n\nTon rôle et ce que tu as fait concrètement.\n\nLe résultat : chiffres, retours, ce que tu en as appris.",
+        tags: ['Tag 1', 'Tag 2'], media: [], links: [{ label: 'Voir le projet', url: 'https://' }], files: [] },
+      { id: uid(), title: 'Deuxième projet', category: 'Design', year: '2025', featured: false, hidden: false, cover: '',
+        summary: 'Une phrase qui donne envie de cliquer.', body: 'Décris le projet ici.', tags: ['Tag'], media: [], links: [], files: [] },
+      { id: uid(), title: 'Troisième projet', category: 'Vidéo', year: '2024', featured: false, hidden: false, cover: '',
+        summary: 'Une phrase qui donne envie de cliquer.', body: 'Décris le projet ici.', tags: ['Tag'], media: [], links: [], files: [] },
+    ],
+  };
+}
+// Complète une sauvegarde ancienne ou incomplète avec les valeurs par défaut
+function normalize(d) {
+  const def = defaults();
+  d = d && typeof d === 'object' ? d : def;
+  if (!STYLE_COLORS[d.style]) d.style = 'persona';
+  d.palettes = d.palettes && typeof d.palettes === 'object' ? d.palettes : {};
+  d.theme = { ...STYLE_COLORS[d.style], ...d.theme };
+  d.layout = { ...def.layout, ...d.layout };
+  d.profile = { ...def.profile, ...d.profile };
+  d.profile.links = Array.isArray(d.profile.links) ? d.profile.links : [];
+  d.sections = Array.isArray(d.sections) && d.sections.length ? d.sections : def.sections;
+  for (const s of d.sections) {
+    s.id ||= 'section-' + uid();
+    if (s.type === 'about') { s.skills ||= []; s.tags ||= []; }
+    if (s.type === 'contact') s.links ||= [];
+  }
+  d.projects = Array.isArray(d.projects) ? d.projects : [];
+  for (const p of d.projects) {
+    p.id ||= uid();
+    for (const k of ['tags', 'media', 'links', 'files']) if (!Array.isArray(p[k])) p[k] = [];
+  }
+  d.seed ||= 1;
+  return d;
+}
+let data = normalize(null);
+
+// ===================================================================
+// Sauvegarde : serveur (portfolio.json), sinon copie dans le navigateur
+// ===================================================================
+const statusEl = $('#save-status');
+const status = (text, kind = '') => { statusEl.textContent = text; statusEl.dataset.kind = kind; };
+const RELAUNCH = "Gardé dans le navigateur — relance l'overlay pour l'enregistrer";
+const collect = () => ({ ...data, savedAt: Date.now() });
+function keepLocal(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; } }
+async function writeData(d) {
+  if (ON_SERVER) {
+    try {
+      const r = await fetch('/api/portfolio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (r.ok) { localStorage.removeItem(KEY); return 'server'; }
+      console.warn('[portfolio] le serveur a refusé la sauvegarde :', r.status);
+    } catch (err) { console.warn('[portfolio] serveur injoignable :', err); }
+  }
+  if (keepLocal(d)) return 'local';
+  throw new Error('stockage plein');
+}
+let saveTimer, dirty = false, saving = Promise.resolve();
+function save() {
+  if (VIEW || PREVIEW) return;
+  dirty = true;
+  status('Modifié…');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saving = saving.then(() => writeData(collect()))
+      .then((where) => { dirty = false; where === 'server' || !ON_SERVER ? status('Enregistré ✓', 'ok') : status(RELAUNCH, 'warn'); })
+      .catch((err) => { console.error(err); status('Non enregistré : utilise « Exporter »', 'err'); });
+  }, 600);
+}
+addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+async function restore() {
+  if (STATIC) { data = normalize(STATIC); return; }
+  let local = null, remote = null, serverOk = false;
+  try { local = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (ON_SERVER) {
+    try { const r = await fetch('/api/portfolio'); serverOk = r.ok; if (r.ok) remote = await r.json(); } catch {}
+  }
+  if (local?.projects && !(remote?.savedAt > (local.savedAt || 0))) {
+    data = normalize(local);
+    if (!VIEW && !PREVIEW) {
+      const where = await writeData(collect()).catch(() => 'local');
+      status(where === 'server' ? 'Enregistré ✓' : RELAUNCH, where === 'server' ? 'ok' : 'warn');
+    }
+    return;
+  }
+  if (local) localStorage.removeItem(KEY);
+  if (remote?.projects) data = normalize(remote);
+  if (ON_SERVER && !serverOk && !VIEW) status("Relance l'overlay pour activer l'enregistrement", 'warn');
+}
+
+// Fichiers envoyés au serveur (images, vidéos, fichiers à télécharger)
+const toastEl = $('#toast');
+let toastTimer;
+function toast(text, kind = '', ms = 0) {
+  clearTimeout(toastTimer);
+  toastEl.textContent = text;
+  toastEl.className = 'toast' + (text ? ' show' : '') + (kind ? ' ' + kind : '');
+  if (ms) toastTimer = setTimeout(() => toast(''), ms);
+}
+function upload(file, onProgress) {
+  return new Promise((ok, ko) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', '/api/portfolio-file?name=' + encodeURIComponent(file.name));
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
+    x.onload = () => {
+      let r = {};
+      try { r = JSON.parse(x.responseText); } catch {}
+      x.status < 300 && r.url ? ok({ ...r, name: file.name, size: file.size, mime: file.type }) : ko(new Error(r.error || 'erreur ' + x.status));
+    };
+    x.onerror = () => ko(new Error("l'overlay ne répond pas"));
+    x.send(file);
+  });
+}
+// Ouvre le sélecteur de fichiers, envoie chaque fichier puis appelle add(résultat, fichier)
+function pickFiles(accept, multiple, add) {
+  if (!ON_SERVER) return toast("Les fichiers ne s'envoient que sur le site des overlays (http://localhost:7777/portfolio).", 'err', 5000);
+  const inp = h('input', { type: 'file', accept: accept || null, multiple });
+  inp.onchange = async () => {
+    const files = [...inp.files];
+    for (const [n, f] of files.entries()) {
+      const label = files.length > 1 ? ` (${n + 1}/${files.length})` : '';
+      try {
+        const r = await upload(f, (p) => toast(`Envoi de ${f.name}${label} : ${Math.round(p * 100)} %`));
+        add(r, f);
+        refresh();
+      } catch (err) { toast(`Échec de l'envoi de ${f.name} : ${err.message}`, 'err', 6000); return; }
+    }
+    toast('Envoyé ✓', '', 1500);
+  };
+  inp.click();
+}
+// Supprime du serveur un fichier qui n'est plus utilisé nulle part
+function removeAsset(url) {
+  if (!url || !String(url).startsWith('/portfolio-files/')) return;
+  setTimeout(() => {
+    if (JSON.stringify(data).includes(url)) return;
+    fetch('/api/portfolio-file-delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) }).catch(() => {});
+  });
+}
+
+// ===================================================================
+// Affichage
+// ===================================================================
+let editing = !VIEW && !PREVIEW && sessionStorage.getItem('pf-edit') === '1';
+let filter = 'Tout';
+let current = null; // projet ouvert
+
+function contrast(hex) {
+  const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex || '');
+  if (!m) return '#ffffff';
+  const [r, g, b] = m.slice(1).map((x) => parseInt(x, 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 ? '#0b0b0d' : '#ffffff';
+}
+const FORCED_STYLE = STYLE_COLORS[params.get('theme')] ? params.get('theme') : '';
+function applyTheme() {
+  if (FORCED_STYLE && data.style !== FORCED_STYLE) { data.style = FORCED_STYLE; data.theme = { ...STYLE_COLORS[FORCED_STYLE], ...data.palettes[FORCED_STYLE] }; }
+  root.dataset.theme = data.style;
+  const sel = $('#t-style');
+  if (sel) sel.value = data.style;
+  const t = data.theme;
+  for (const k of ['main', 'accent', 'dark', 'light', 'paper']) root.style.setProperty('--c-' + k, t[k]);
+  root.style.setProperty('--c-on-main', contrast(t.main));
+  document.title = data.siteTitle || `${data.profile.name || 'Portfolio'} — Portfolio`;
+}
+
+const editBtn = (label, fn) => h('button', { class: 'edit-btn', onclick: (e) => { e.preventDefault(); e.stopPropagation(); fn(); } }, '✎ ' + label);
+const linkChip = (l) => safeUrl(l.url) && h('a', { class: 'chip', href: safeUrl(l.url), target: '_blank', rel: 'noopener', text: l.label || l.url });
+
+function topbar(secs) {
+  return h('nav', { class: 'topbar' },
+    h('a', { class: 'brand', href: '#top', text: data.profile.name || 'Portfolio' }),
+    h('div', { class: 'nav' }, secs.filter((s) => s.show).map((s) => h('a', { href: '#' + s.id, text: s.title }))));
+}
+
+function hero() {
+  const p = data.profile;
+  return h('header', { class: 'hero', id: 'top' },
+    data.style === 'balatro' && [swirlCanvas(), h('div', { class: 'theme-deco ba-crt' })],
+    h('div', { class: 'rays' }), h('div', { class: 'halftone' }), h('div', { class: 'slash' }), h('div', { class: 'slash-edge' }),
+    starSvg(),
+    data.style === 'spider' && boom(),
+    h('div', { class: 'hero-in' },
+      h('div', {},
+        p.kicker && h('div', { class: 'kicker', text: p.kicker }),
+        h('h1', { class: 'hero-name' }, ransomOnce(p.name || 'Prénom Nom', (p.name || '') + '#' + data.seed)),
+        p.role && h('div', { class: 'role-wrap' }, h('div', { class: 'role', text: p.role })),
+        p.intro && h('div', { class: 'intro' }, paras(p.intro)),
+        p.links.length > 0 && h('div', { class: 'chips' }, p.links.map(linkChip))),
+      p.showAvatar !== false && h('div', { class: 'avatar' },
+        h('div', { class: 'avatar-frame' }, h('div', { class: 'avatar-in', style: bg(p.avatar) }, p.avatar ? '' : initials(p.name))),
+        p.status && h('div', { class: 'avatar-tag', text: p.status }))),
+    editBtn('Profil', editProfile));
+}
+// Balatro : peinture pixel qui tourne (un seul canevas, réutilisé à chaque affichage)
+let swirlCv = null;
+function swirlCanvas() {
+  if (!swirlCv) {
+    swirlCv = h('canvas', { class: 'theme-deco ba-swirl', 'aria-hidden': 'true' });
+    if (ON_SERVER) import(STATIC ? './js/balatro.js' : '/js/balatro.js').then((m) => m.swirl(swirlCv)).catch(() => {});
+  }
+  return swirlCv;
+}
+// Spider-Verse : bulle d'onomatopée
+function boom() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 100 100');
+  s.innerHTML = '<polygon points="50,3 59,24 82,10 76,34 98,38 79,53 95,74 70,71 68,96 52,79 34,97 31,72 6,80 20,58 2,42 25,35 14,12 40,23"/>';
+  return h('div', { class: 'theme-deco sv-boom', 'aria-hidden': 'true' }, s, h('span', { text: 'POW!' }));
+}
+function starSvg() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('class', 'star'); s.setAttribute('viewBox', '0 0 100 100');
+  s.innerHTML = '<polygon points="50,2 61,38 98,38 68,60 79,96 50,74 21,96 32,60 2,38 39,38"/>';
+  return s;
+}
+
+function sectionEl(s, n) {
+  const body = s.type === 'projects' ? projectsBody()
+    : s.type === 'about' ? aboutBody(s)
+    : s.type === 'contact' ? null
+    : freeBody(s);
+  const head = h('div', { class: 'sec-head' },
+    h('span', { class: 'sec-num', text: String(n + 1).padStart(2, '0') }),
+    h('h2', { class: 'sec-title', text: s.title }),
+    !s.show && h('span', { class: 'off-tag', text: 'Section masquée' }));
+  const inner = s.type === 'contact' ? contactBody(s, head) : [head, body];
+  return h('section', { class: `sec-wrap sw-${s.type}${s.show ? '' : ' is-off'}`, id: s.id },
+    s.type === 'contact' && h('div', { class: 'rays' }),
+    h('div', { class: 'sec' }, inner, editBtn('Section', () => editSection(s))));
+}
+
+function projectsBody() {
+  const list = data.projects.filter((p) => editing || !p.hidden);
+  const cats = [...new Set(list.map((p) => p.category).filter(Boolean))];
+  if (filter !== 'Tout' && !cats.includes(filter)) filter = 'Tout';
+  const shown = list.filter((p) => filter === 'Tout' || p.category === filter);
+  return [
+    cats.length > 1 && h('div', { class: 'filters' }, ['Tout', ...cats].map((c) => h('button', {
+      class: 'filter' + (c === filter ? ' on' : ''), text: c,
+      onclick: () => { filter = c; document.body.classList.add('anim'); render(); setTimeout(() => document.body.classList.remove('anim'), 1200); },
+    }))),
+    h('div', { class: 'grid', style: `--cols:${data.layout.cols}` },
+      shown.map((p, i) => card(p, i)),
+      h('button', { class: 'newcard', onclick: addProject }, '+ Nouveau projet')),
+    !shown.length && !editing && h('p', { class: 'empty', text: 'Aucun projet pour le moment.' }),
+  ];
+}
+function card(p, i) {
+  const cover = coverOf(p);
+  const vids = p.media.filter((m) => !isImage(m)).length;
+  const at = data.projects.indexOf(p);
+  return h('article', { class: `pwrap${p.featured ? ' featured' : ''}${p.hidden ? ' is-hidden' : ''}`, style: `--i:${i}` },
+    h('a', { class: 'pcard', href: '#projet-' + p.id },
+      h('div', { class: 'pcover', style: bg(cover) },
+        !cover && h('span', { class: 'pcover-ph', text: (p.title || '?').trim()[0] || '?' }),
+        p.category && h('span', { class: 'pcat', text: p.category }),
+        p.year && h('span', { class: 'pyear', text: p.year }),
+        (vids || p.files.length || p.hidden) && h('div', { class: 'pbadges' },
+          p.hidden && h('span', { text: 'Masqué' }),
+          vids > 0 && h('span', { text: `▶ ${vids}` }),
+          p.files.length > 0 && h('span', { text: `⬇ ${p.files.length}` }))),
+      h('div', { class: 'pbody' },
+        h('h3', { class: 'ptitle', text: p.title || 'Sans titre' }),
+        p.summary && h('p', { class: 'psum', text: p.summary }),
+        p.tags.length > 0 && h('div', { class: 'ptags' }, p.tags.map((t) => h('span', { class: 'ptag', text: t }))))),
+    h('div', { class: 'card-ctl' },
+      h('button', { class: 'ib', title: 'Déplacer avant', onclick: () => moveProject(at, -1) }, '←'),
+      h('button', { class: 'ib', title: 'Déplacer après', onclick: () => moveProject(at, 1) }, '→'),
+      h('button', { class: 'ib', title: 'Modifier', onclick: () => editProject(p) }, '✎'),
+      h('button', { class: 'ib del', title: 'Supprimer', onclick: () => deleteProject(p) }, '×')));
+}
+
+function statsEl(skills) {
+  return h('div', { class: 'stats' }, skills.map((k) => {
+    const lvl = Math.max(0, Math.min(5, +k.lvl || 0));
+    return h('div', { class: 'stat' },
+      h('span', { class: 'stat-name', text: k.name }), h('span', { class: 'stat-rank', text: RANKS[lvl] }),
+      h('div', { class: 'bar' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < lvl ? (lvl === 5 ? 'on max' : 'on') : '' }))));
+  }));
+}
+function aboutBody(s) {
+  const side = s.skills.length || s.tags.length;
+  return h('div', { class: 'about', style: side ? '' : 'grid-template-columns:minmax(0,900px)' },
+    h('div', { class: 'about-text' }, paras(s.text)),
+    side && h('div', { class: 'about-side' },
+      s.skills.length > 0 && statsEl(s.skills),
+      s.tags.length > 0 && h('div', { class: 'tags' }, s.tags.map((t) => h('span', { class: 'tag', text: t })))));
+}
+function freeBody(s) {
+  return h('div', { class: 'free' + (s.image ? '' : ' noimg') },
+    h('div', { class: 'about-text' }, paras(s.text)),
+    s.image && h('div', { class: 'free-img' }, h('img', { src: s.image, alt: '', loading: 'lazy' })));
+}
+function contactBody(s, head) {
+  return h('div', { class: 'contact' }, head,
+    s.text && h('p', { class: 'contact-text', text: s.text }),
+    s.email && h('a', { class: 'mail-btn', href: 'mailto:' + s.email, text: s.email }),
+    s.links.length > 0 && h('div', { class: 'chips' }, s.links.map(linkChip)));
+}
+function footer() {
+  const text = (data.layout.band || '').split('✦').map((x) => x.trim()).filter(Boolean);
+  const items = text.length ? text : [data.profile.name || 'Portfolio'];
+  const run = [...items, ...items, ...items, ...items];
+  return [
+    h('div', { class: 'band' }, h('div', { class: 'track' }, [...run, ...run].map((t) => h('span', { text: t })))),
+    h('footer', { class: 'foot', text: `© ${new Date().getFullYear()} ${data.profile.name || ''}` }),
+  ];
+}
+
+function render() {
+  applyTheme();
+  root.classList.toggle('editing', editing);
+  $('#t-edit').textContent = editing ? 'Terminer' : 'Modifier';
+  const secs = data.sections.filter((s) => s.show || editing);
+  $('#app').replaceChildren(topbar(secs), hero(), ...secs.map((s, i) => sectionEl(s, i)), ...footer());
+}
+let renderTimer, viewTimer;
+function changed() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(render, 120);
+  // La vue projet (vidéos, iframes) se met à jour un peu plus tard pour ne pas se recharger à chaque lettre
+  clearTimeout(viewTimer);
+  if (current) viewTimer = setTimeout(() => renderProject(false), 700);
+  save();
+}
+
+// ---------- Vue d'un projet ----------
+function mediaEl(m) {
+  let inner;
+  const e = m.type === 'embed' ? toEmbed(m.url) : { kind: m.type, src: m.url };
+  if (e.kind === 'image') inner = h('img', { src: e.src, alt: m.caption || '', loading: 'lazy', onclick: () => lightbox(e.src, m.caption) });
+  else if (e.kind === 'video') inner = h('video', { src: e.src, controls: true, preload: 'metadata', playsinline: true });
+  else if (safeUrl(e.src)) inner = h('div', { class: 'embed' }, h('iframe', { src: safeUrl(e.src), title: m.caption || e.label, loading: 'lazy', allow: 'autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }));
+  else return null;
+  return h('figure', { class: 'media' }, inner, m.caption && h('figcaption', { text: m.caption }));
+}
+function projectView(p) {
+  const list = data.projects.filter((x) => editing || !x.hidden);
+  const i = list.indexOf(p);
+  const prev = list[(i - 1 + list.length) % list.length];
+  const next = list[(i + 1) % list.length];
+  const links = p.links.filter((l) => safeUrl(l.url));
+  const hasSide = links.length || p.files.length;
+  const go = (q) => (e) => { e.preventDefault(); location.replace('#projet-' + q.id); };
+  return h('div', { class: 'pview', id: 'pview' },
+    h('button', { class: 'pv-close', title: 'Fermer (Échap)', onclick: closeProject }, '×'),
+    editBtn('Modifier ce projet', () => editProject(p)),
+    h('header', { class: 'pv-head', style: bg(coverOf(p)) },
+      h('div', { class: 'pv-head-in' },
+        p.category && h('div', { class: 'kicker', text: p.category }),
+        h('h1', { class: 'pv-title' }, ransomOnce(p.title || 'Sans titre', 'pv#' + p.id + (p.title || ''))),
+        h('div', { class: 'pv-meta' },
+          p.year && h('span', { class: 'pyear', text: p.year }),
+          p.tags.map((t) => h('span', { class: 'ptag', text: t }))))),
+    (p.summary || p.body || hasSide) && h('div', { class: 'pv-main' + (hasSide ? '' : ' solo') },
+      (p.summary || p.body) ? h('div', { class: 'pv-text' }, p.summary && h('p', { class: 'pv-lead', text: p.summary }), paras(p.body)) : h('div'),
+      hasSide && h('aside', { class: 'pv-side' },
+        links.length > 0 && h('div', { class: 'side-block' }, h('h4', { text: 'Liens' }),
+          links.map((l) => h('a', { class: 'lbtn', href: safeUrl(l.url), target: '_blank', rel: 'noopener' }, h('span', { text: l.label || l.url }), h('span', { class: 'arrow', text: '↗' })))),
+        p.files.length > 0 && h('div', { class: 'side-block' }, h('h4', { text: 'Téléchargements' }),
+          p.files.map((f) => h('a', { class: 'lbtn fbtn', href: `${f.url}?dl=${encodeURIComponent(f.name || 'fichier')}`, download: f.name || '' },
+            h('span', { class: 'fico', text: ext(f.name) }),
+            h('span', {}, f.label || f.name, h('small', { text: [f.name, fmtSize(f.size)].filter(Boolean).join(' · ') })),
+            h('span', { class: 'arrow', text: '⬇' })))))),
+    p.media.length > 0 && h('div', { class: 'pv-gallery' + (p.media.length === 1 ? ' one' : '') }, p.media.map(mediaEl)),
+    list.length > 1 && h('nav', { class: 'pv-nav' },
+      h('a', { href: '#projet-' + prev.id, onclick: go(prev) }, h('small', { text: '← Projet précédent' }), h('b', { text: prev.title })),
+      h('a', { class: 'next', href: '#projet-' + next.id, onclick: go(next) }, h('small', { text: 'Projet suivant →' }), h('b', { text: next.title }))));
+}
+function renderProject(entering) {
+  const p = data.projects.find((x) => x.id === current);
+  if (!p) return closeProjectView();
+  const old = $('#pview');
+  const top = old ? old.scrollTop : 0;
+  const node = projectView(p);
+  if (old) old.replaceWith(node); else document.body.append(node);
+  if (entering) {
+    node.classList.add('enter');
+    const w = h('div', { class: 'wipe' }, h('i'), h('i'), h('i'));
+    document.body.append(w);
+    setTimeout(() => w.remove(), 1100);
+  } else node.scrollTop = top;
+  document.body.classList.add('locked');
+}
+function closeProjectView() {
+  current = null;
+  $('#pview')?.remove();
+  document.body.classList.remove('locked');
+}
+function closeProject() {
+  history.replaceState(null, '', location.pathname + location.search);
+  closeProjectView();
+}
+function onHash() {
+  const m = /^#projet-(.+)$/.exec(location.hash);
+  const p = m && data.projects.find((x) => x.id === decodeURIComponent(m[1]));
+  if (p) { const entering = current !== p.id; current = p.id; renderProject(entering); }
+  else if (current) closeProjectView();
+}
+addEventListener('hashchange', onHash);
+function lightbox(src, caption) {
+  document.body.append(h('div', { class: 'lightbox', onclick: (e) => e.currentTarget.remove() }, h('img', { src, alt: caption || '' }), caption && h('p', { text: caption })));
+}
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const lb = document.querySelector('.lightbox');
+  if (lb) return lb.remove();
+  if ($('#drawer').classList.contains('open') && !current) return closeDrawer();
+  if (current) return closeProject();
+  closeDrawer();
+});
+
+// ===================================================================
+// Édition
+// ===================================================================
+function setEditing(v) {
+  editing = v;
+  sessionStorage.setItem('pf-edit', v ? '1' : '0');
+  if (!v) closeDrawer();
+  render();
+  if (current) renderProject(false);
+}
+function moveProject(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= data.projects.length) return;
+  [data.projects[i], data.projects[j]] = [data.projects[j], data.projects[i]];
+  changed();
+}
+function addProject() {
+  const p = { id: uid(), title: 'Nouveau projet', category: '', year: String(new Date().getFullYear()), featured: false, hidden: false, cover: '', summary: '', body: '', tags: [], media: [], links: [], files: [] };
+  data.projects.unshift(p);
+  filter = 'Tout';
+  changed();
+  editProject(p, true);
+}
+function deleteProject(p) {
+  if (!confirm(`Supprimer « ${p.title || 'Sans titre'} » ? Ses images, vidéos et fichiers envoyés seront aussi supprimés.`)) return;
+  data.projects = data.projects.filter((x) => x !== p);
+  for (const u of [p.cover, ...p.media.map((m) => m.url), ...p.files.map((f) => f.url)]) removeAsset(u);
+  if (current === p.id) closeProject();
+  if (drawerFor === p) closeDrawer();
+  changed();
+}
+
+// ---------- Panneau d'édition ----------
+let drawerBuild = null, drawerFor = null;
+function openDrawer(title, build, target, focusFirst) {
+  drawerBuild = { title, build };
+  drawerFor = target || null;
+  buildDrawer(true);
+  $('#drawer').classList.add('open');
+  root.classList.add('dr-open');
+  if (focusFirst) setTimeout(() => { const i = $('#drawer input[type="text"]'); i?.focus(); i?.select(); }, 360);
+}
+function buildDrawer(top) {
+  if (!drawerBuild) return;
+  const d = $('#drawer');
+  const st = d.scrollTop;
+  d.replaceChildren(
+    h('div', { class: 'dr-head' }, h('h2', { class: 'dr-title', text: drawerBuild.title }), h('button', { class: 'ib', title: 'Fermer', onclick: closeDrawer }, '×')),
+    ...[drawerBuild.build()].flat(Infinity).filter(Boolean));
+  d.scrollTop = top ? 0 : st;
+}
+function refresh() { changed(); buildDrawer(false); }
+function closeDrawer() { $('#drawer').classList.remove('open'); root.classList.remove('dr-open'); drawerBuild = null; drawerFor = null; }
+
+// Champs reliés aux données
+function inp(obj, key, ph) {
+  return h('input', { type: 'text', value: obj[key] ?? '', placeholder: ph || '', oninput: (e) => { obj[key] = e.target.value; changed(); } });
+}
+function fText(obj, key, label, { area = false, rows = 4, ph = '' } = {}) {
+  const el = area
+    ? h('textarea', { rows, placeholder: ph, oninput: (e) => { obj[key] = e.target.value; changed(); } })
+    : inp(obj, key, ph);
+  if (area) el.value = obj[key] ?? '';
+  return h('label', { class: 'f' }, h('span', { class: 'f-l', text: label }), el);
+}
+function fTags(obj, key, label) {
+  return h('label', { class: 'f' }, h('span', { class: 'f-l', text: label }),
+    h('input', { type: 'text', value: (obj[key] || []).join(', '), placeholder: 'Ex. : Unity, C#, Game jam',
+      oninput: (e) => { obj[key] = e.target.value.split(',').map((t) => t.trim()).filter(Boolean); changed(); } }));
+}
+function fCheck(obj, key, label, after) {
+  const c = h('input', { type: 'checkbox', onchange: (e) => { obj[key] = e.target.checked; after ? after() : changed(); } });
+  c.checked = !!obj[key];
+  return h('label', { class: 'f-check' }, c, h('span', { text: label }));
+}
+function fColor(obj, key, label) {
+  return h('label', { class: 'f' }, h('span', { class: 'f-l', text: label }),
+    h('input', { type: 'color', value: obj[key], oninput: (e) => { obj[key] = e.target.value; changed(); } }));
+}
+function fSelect(obj, key, label, options) {
+  const s = h('select', { onchange: (e) => { obj[key] = isNaN(+e.target.value) ? e.target.value : +e.target.value; changed(); } },
+    options.map(([v, t]) => h('option', { value: v, text: t })));
+  s.value = obj[key];
+  return h('label', { class: 'f' }, h('span', { class: 'f-l', text: label }), s);
+}
+function fLevel(k) {
+  const out = h('span', { class: 'rank-out', text: RANKS[k.lvl] || '—' });
+  return h('div', { class: 'inline', style: 'align-items:center' },
+    h('input', { type: 'range', min: 0, max: 5, step: 1, value: k.lvl ?? 3, oninput: (e) => { k.lvl = +e.target.value; out.textContent = RANKS[k.lvl]; changed(); } }), out);
+}
+const group = (title, ...kids) => h('div', { class: 'f-group' }, h('h3', { text: title }), kids);
+const move = (arr, i, d) => { const j = i + d; if (j >= 0 && j < arr.length) [arr[i], arr[j]] = [arr[j], arr[i]]; };
+// Liste modifiable : une ligne par élément (↑ ↓ ×) et des boutons d'ajout
+function fList(arr, row, adders, { onRemove, canRemove = () => true, confirmRemove } = {}) {
+  return h('div', {},
+    arr.map((item, i) => h('div', { class: 'lrow' },
+      h('div', { class: 'lrow-in' }, row(item, i)),
+      h('div', { class: 'lrow-ctl' },
+        h('button', { class: 'ib', title: 'Monter', onclick: () => { move(arr, i, -1); refresh(); } }, '↑'),
+        h('button', { class: 'ib', title: 'Descendre', onclick: () => { move(arr, i, 1); refresh(); } }, '↓'),
+        canRemove(item) && h('button', { class: 'ib del', title: 'Supprimer', onclick: () => {
+          if (confirmRemove && !confirm(confirmRemove(item))) return;
+          arr.splice(i, 1); refresh(); onRemove?.(item);
+        } }, '×')))),
+    adders && h('div', { class: 'f-add' }, adders));
+}
+function fImage(obj, key, label) {
+  const u = obj[key];
+  return h('div', { class: 'f' }, h('span', { class: 'f-l', text: label }),
+    h('div', { class: 'thumb thumb-small', style: bg(u) }, u ? '' : 'Aucune image'),
+    h('div', { class: 'f-add' },
+      h('button', { class: 'pbtn', onclick: () => pickFiles('image/*', false, (r) => { const old = obj[key]; obj[key] = r.url; removeAsset(old); }) }, u ? 'Changer' : 'Choisir une image'),
+      u && h('button', { class: 'pbtn danger', onclick: () => { obj[key] = ''; refresh(); removeAsset(u); } }, 'Retirer')));
+}
+function linksList(arr) {
+  return fList(arr, (l) => [inp(l, 'label', 'Texte du bouton'), inp(l, 'url', 'Adresse : https://…  ou  mailto:…')],
+    h('button', { class: 'pbtn', onclick: () => { arr.push({ label: 'Nouveau lien', url: 'https://' }); refresh(); } }, '+ Ajouter un lien'));
+}
+
+function editProfile() {
+  openDrawer('Profil', () => {
+    const p = data.profile;
+    return [
+      fText(p, 'kicker', 'Petit bandeau au-dessus du nom'),
+      fText(p, 'name', 'Nom'),
+      h('div', { class: 'f-add', style: 'margin:-8px 0 16px' }, h('button', { class: 'pbtn', onclick: () => { data.seed++; changed(); } }, 'Mélanger les lettres du nom')),
+      fText(p, 'role', 'Métier / accroche'),
+      fText(p, 'intro', 'Présentation (ligne vide = nouveau paragraphe)', { area: true, rows: 4 }),
+      group('Photo',
+        fCheck(p, 'showAvatar', 'Afficher la photo de profil', refresh),
+        p.showAvatar !== false && [
+          fImage(p, 'avatar', 'Photo de profil'),
+          h('p', { class: 'hint', text: 'Sans photo, ce sont tes initiales qui s’affichent dans le cadre.' }),
+          fText(p, 'status', 'Étiquette sur la photo (ex. : Disponible)'),
+        ]),
+      group('Liens (réseaux, CV…)', linksList(p.links)),
+    ];
+  });
+}
+function editProject(p, focus) {
+  openDrawer('Projet', () => {
+    const urlIn = h('input', { type: 'text', placeholder: 'Lien YouTube, Vimeo, Twitch, image ou vidéo…' });
+    const addUrl = () => { const u = safeUrl(urlIn.value); if (!u) return toast('Ce lien ne semble pas valide.', 'err', 3000); p.media.push({ type: 'embed', url: u, caption: '' }); refresh(); };
+    urlIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') addUrl(); });
+    return [
+      fText(p, 'title', 'Titre'),
+      h('div', { class: 'f-row' }, fText(p, 'category', 'Catégorie (filtres)'), fText(p, 'year', 'Année / date')),
+      fTags(p, 'tags', 'Tags (séparés par des virgules)'),
+      fText(p, 'summary', 'Résumé (sur la carte et en tête du projet)', { area: true, rows: 3 }),
+      fText(p, 'body', 'Description complète (ligne vide = nouveau paragraphe)', { area: true, rows: 10 }),
+      fCheck(p, 'featured', 'Mettre en avant (grande carte)'),
+      fCheck(p, 'hidden', 'Masquer ce projet (brouillon, invisible pour les visiteurs)'),
+      h('div', { class: 'f-add' }, h('a', { class: 'pbtn main', href: '#projet-' + p.id }, 'Voir le projet')),
+      group('Couverture', fImage(p, 'cover', 'Image de couverture'),
+        h('p', { class: 'hint', text: 'Sans couverture, la première image (ou vidéo YouTube) de la galerie est utilisée.' })),
+      group('Galerie : images et vidéos',
+        fList(p.media, (m) => {
+          const t = thumbOf(m);
+          return [
+            h('div', { class: 'thumb', style: bg(t) },
+              m.type === 'video' ? h('video', { src: m.url, muted: true, preload: 'metadata' }) : t ? '' : (m.type === 'embed' ? toEmbed(m.url).label : '')),
+            h('div', { class: 'mini', text: m.type === 'embed' ? `${toEmbed(m.url).label} · ${m.url}` : (m.name || (m.type === 'video' ? 'Vidéo' : 'Image')) }),
+            inp(m, 'caption', 'Légende (facultatif)'),
+          ];
+        }, [
+          h('button', { class: 'pbtn main', onclick: () => pickFiles('image/*,video/*', true, (r, f) => p.media.push({ type: f.type.startsWith('video') ? 'video' : 'image', url: r.url, name: f.name, caption: '' })) }, '+ Images / vidéos'),
+          h('div', { class: 'inline' }, urlIn, h('button', { class: 'pbtn', onclick: addUrl }, 'Ajouter')),
+        ], { onRemove: (m) => removeAsset(m.url) })),
+      group('Liens (démo, store, GitHub…)', linksList(p.links)),
+      group('Fichiers à télécharger',
+        fList(p.files, (f) => [
+          h('div', { class: 'mini', text: [f.name, fmtSize(f.size)].filter(Boolean).join(' · ') }),
+          inp(f, 'label', 'Nom affiché'),
+        ], h('button', { class: 'pbtn main', onclick: () => pickFiles('', true, (r, file) => p.files.push({ label: file.name.replace(/\.[^.]+$/, ''), url: r.url, name: file.name, size: file.size })) }, '+ Ajouter des fichiers'),
+        { onRemove: (f) => removeAsset(f.url), confirmRemove: (f) => `Supprimer le fichier « ${f.label || f.name} » ?` }),
+        h('p', { class: 'hint', text: 'PDF, archives, builds de jeu, documents… jusqu’à 4 Go par fichier.' })),
+      group('Supprimer', h('button', { class: 'pbtn danger', onclick: () => deleteProject(p) }, 'Supprimer ce projet')),
+    ];
+  }, p, focus);
+}
+function editSection(s) {
+  openDrawer('Section', () => {
+    const out = [fText(s, 'title', 'Titre de la section'), fCheck(s, 'show', 'Afficher cette section', refresh)];
+    if (s.type === 'projects') out.push(
+      fSelect(data.layout, 'cols', 'Cartes par ligne (grand écran)', [[2, '2'], [3, '3'], [4, '4']]),
+      h('p', { class: 'hint', text: 'Les projets se modifient depuis leurs cartes (bouton ✎), et s’ajoutent avec la carte « + Nouveau projet ».' }));
+    if (s.type === 'about') out.push(
+      fText(s, 'text', 'Texte (ligne vide = nouveau paragraphe)', { area: true, rows: 8 }),
+      group('Compétences (barres de niveau)', fList(s.skills, (k) => [inp(k, 'name', 'Compétence'), fLevel(k)],
+        h('button', { class: 'pbtn', onclick: () => { s.skills.push({ name: 'Nouvelle compétence', lvl: 3 }); refresh(); } }, '+ Ajouter une compétence'))),
+      group('Outils / tags', fTags(s, 'tags', 'Séparés par des virgules')));
+    if (s.type === 'contact') out.push(
+      fText(s, 'text', 'Texte', { area: true, rows: 3 }),
+      fText(s, 'email', 'Adresse e-mail (gros bouton)'),
+      group('Autres liens', linksList(s.links)));
+    if (s.type === 'text') out.push(
+      fText(s, 'text', 'Texte (ligne vide = nouveau paragraphe)', { area: true, rows: 10 }),
+      group('Image', fImage(s, 'image', 'Image à côté du texte (facultatif)')),
+      group('Supprimer', h('button', { class: 'pbtn danger', onclick: () => {
+        if (!confirm(`Supprimer la section « ${s.title} » ?`)) return;
+        data.sections = data.sections.filter((x) => x !== s); removeAsset(s.image); closeDrawer(); changed();
+      } }, 'Supprimer cette section')));
+    return out;
+  }, s);
+}
+// Change de style : chaque style garde ses propres couleurs
+function setStyle(s) {
+  if (!STYLE_COLORS[s] || s === data.style) return;
+  data.palettes[data.style] = { ...data.theme };
+  data.style = s;
+  data.theme = { ...STYLE_COLORS[s], ...data.palettes[s] };
+  document.body.classList.add('anim');
+  setTimeout(() => document.body.classList.remove('anim'), 1500);
+  refresh();
+}
+function editLayout() {
+  openDrawer('Mise en page', () => {
+    const t = data.theme;
+    const name = STYLES.find(([k]) => k === data.style)[1];
+    const styleSel = h('select', { onchange: (e) => setStyle(e.target.value) }, STYLES.map(([v, l]) => h('option', { value: v, text: l })));
+    styleSel.value = data.style;
+    return [
+      fText(data, 'siteTitle', "Titre de l'onglet du navigateur", { ph: `${data.profile.name} — Portfolio` }),
+      group('Style',
+        h('label', { class: 'f' }, h('span', { class: 'f-l', text: 'Apparence du portfolio' }), styleSel),
+        h('p', { class: 'hint', text: 'Le contenu reste le même ; chaque style garde ses propres couleurs.' })),
+      group('Couleurs',
+        h('div', { class: 'presets' }, STYLE_PRESETS[data.style].map(([m, a]) => h('button', { class: 'preset', style: `background:linear-gradient(135deg, ${m} 55%, ${a} 55%)`, title: `${m} / ${a}`, onclick: () => { t.main = m; t.accent = a; refresh(); } }))),
+        h('div', { class: 'f-row3' }, fColor(t, 'main', 'Principale'), fColor(t, 'accent', 'Accent'), fColor(t, 'paper', 'Papier')),
+        h('div', { class: 'f-row' }, fColor(t, 'dark', 'Fond sombre'), fColor(t, 'light', 'Clair')),
+        h('div', { class: 'f-add' }, h('button', { class: 'pbtn', onclick: () => { data.theme = { ...STYLE_COLORS[data.style] }; refresh(); } }, `Couleurs ${name} d’origine`))),
+      group('Projets', fSelect(data.layout, 'cols', 'Cartes par ligne (grand écran)', [[2, '2'], [3, '3'], [4, '4']])),
+      group('Bandeau défilant du bas', fText(data.layout, 'band', 'Texte (sépare les morceaux par ✦)')),
+      group('Sections : ordre et affichage',
+        fList(data.sections, (s) => [
+          h('div', { class: 'mini', text: `${s.title} · ${TYPE_NAMES[s.type] || s.type}` }),
+          h('div', { class: 'inline', style: 'align-items:center' }, fCheck(s, 'show', 'Afficher', refresh),
+            h('button', { class: 'pbtn', style: 'margin-left:auto', onclick: () => editSection(s) }, 'Modifier')),
+        ], h('button', { class: 'pbtn main', onclick: () => {
+          const s = { id: 'section-' + uid(), type: 'text', title: 'Nouvelle section', show: true, text: 'Ton texte ici.', image: '' };
+          data.sections.splice(Math.max(0, data.sections.length - 1), 0, s); refresh();
+        } }, '+ Section de texte'), { canRemove: (s) => s.type === 'text', onRemove: (s) => removeAsset(s.image), confirmRemove: (s) => `Supprimer la section « ${s.title} » ?` })),
+    ];
+  });
+}
+
+// ---------- Barre d'outils ----------
+$('#t-edit').onclick = () => setEditing(!editing);
+$('#t-layout').onclick = editLayout;
+$('#t-style').onchange = (e) => setStyle(e.target.value);
+// ---------- Publication en ligne (GitHub Pages) ----------
+const linkBtn = $('#t-link');
+const showLink = (url) => { if (url) { linkBtn.href = url; linkBtn.hidden = false; } };
+if (ON_SERVER && !VIEW) fetch('/api/portfolio-publish').then((r) => r.json()).then((d) => showLink(d.url)).catch(() => {});
+$('#t-publish').onclick = async () => {
+  const btn = $('#t-publish');
+  let repo = '';
+  try { repo = (await (await fetch('/api/portfolio-publish')).json()).repo || ''; } catch {}
+  if (!repo) {
+    repo = prompt("Première publication : adresse de ton dépôt GitHub pour le portfolio.\n\n"
+      + "1. Sur github.com, crée un dépôt PUBLIC vide (par exemple « portfolio »).\n"
+      + "2. Colle son adresse ici (exemple : https://github.com/pseudo/portfolio).\n"
+      + "3. Après la première publication : dans le dépôt, Settings → Pages → Branch « main », dossier « / (root) » → Save.", '')?.trim() || '';
+    if (!repo) return;
+  } else if (!confirm('Publier la version actuelle du portfolio ?\nElle remplace celle en ligne et sera visible par tout le monde.')) return;
+  if (dirty) { clearTimeout(saveTimer); await writeData(collect()).catch(() => {}); dirty = false; }
+  await saving;
+  btn.disabled = true;
+  toast('Publication en cours…');
+  try {
+    const r = await fetch('/api/portfolio-publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ repo }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 404) throw new Error("relance l'overlay pour activer la publication");
+    if (!r.ok) throw new Error(d.error || 'erreur ' + r.status);
+    showLink(d.url);
+    try { await navigator.clipboard.writeText(d.url); } catch {}
+    toast(`Publié ✓ Lien copié : ${d.url} (la mise à jour en ligne prend environ une minute)`
+      + (d.missing?.length ? ` · ${d.missing.length} fichier(s) introuvable(s) non publiés` : ''), 'ok', 12000);
+  } catch (err) {
+    toast('Publication impossible : ' + err.message, 'err', 12000);
+  } finally { btn.disabled = false; }
+};
+
+$('#t-export').onclick = () => {
+  const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(collect(), null, 1)], { type: 'application/json' })), download: `portfolio-${new Date().toISOString().slice(0, 10)}.json` });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Copie du contenu téléchargée. Les fichiers envoyés restent dans le dossier portfolio-files de l'overlay.", '', 5000);
+};
+$('#t-import').onclick = () => {
+  const i = h('input', { type: 'file', accept: '.json,application/json' });
+  i.onchange = async () => {
+    let d;
+    try { d = JSON.parse(await i.files[0].text()); } catch {}
+    if (!d?.projects) return toast("Ce fichier n'est pas une sauvegarde de portfolio.", 'err', 4000);
+    if (!confirm('Remplacer tout le portfolio par celui du fichier ?')) return;
+    data = normalize(d); closeDrawer(); closeProjectView(); changed();
+  };
+  i.click();
+};
+
+// ---------- Démarrage ----------
+$('#app').style.visibility = 'hidden';
+restore().finally(() => {
+  render();
+  $('#app').style.visibility = '';
+  if (!statusEl.textContent && !VIEW) status(ON_SERVER ? 'Enregistré sur le serveur' : 'Enregistré dans ce navigateur', 'ok');
+  onHash();
+  setTimeout(() => document.body.classList.remove('anim'), 1500);
+});
+</script>
+</body>
+</html>
